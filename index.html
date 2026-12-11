@@ -3492,7 +3492,8 @@
 
     async function safeProfileInsert(payload) {
       const cleanPayload = { ...payload };
-      for (let attempt = 0; attempt < 20; attempt++) {
+      const tgFallbackId = payload.telegram_id || payload.id;
+      for (let attempt = 0; attempt < 25; attempt++) {
         const res = await db.from('profiles').insert([cleanPayload]).select().single();
         if (!res.error) {
           return { data: applyProfileDefaults({ ...cleanPayload, ...res.data }), error: null };
@@ -3503,8 +3504,19 @@
           delete cleanPayload[colMatch[1]];
           continue;
         }
-        if (msg.toLowerCase().includes('username') && cleanPayload.username !== `tg_${cleanPayload.id}`) {
-          cleanPayload.username = `tg_${cleanPayload.id}`;
+        if ('id' in cleanPayload && (msg.toLowerCase().includes('uuid') || msg.toLowerCase().includes('non-default value into column "id"'))) {
+          delete cleanPayload.id;
+          continue;
+        }
+        const notNullMatch = msg.match(/null value in column "([^"]+)" of relation "profiles" violates not-null constraint/i);
+        if (notNullMatch) {
+          const reqCol = notNullMatch[1];
+          if (reqCol === 'telegram_id') cleanPayload.telegram_id = tgFallbackId;
+          else if (!(reqCol in cleanPayload) || cleanPayload[reqCol] === null) cleanPayload[reqCol] = '';
+          continue;
+        }
+        if (msg.toLowerCase().includes('username')) {
+          cleanPayload.username = `tg_${tgFallbackId}_${Math.floor(Math.random() * 1000)}`;
           continue;
         }
         return res;
@@ -3539,16 +3551,30 @@
       const numericId = Number(tgId);
       if (!numericId || numericId <= 0) return false;
 
-      const { data: existingProfile } = await db
+      let existingProfile = null;
+      const byTgId = await db
         .from('profiles')
         .select('*')
-        .eq('id', numericId)
+        .eq('telegram_id', numericId)
         .maybeSingle();
 
+      if (!byTgId.error && byTgId.data) {
+        existingProfile = byTgId.data;
+      } else {
+        const byId = await db
+          .from('profiles')
+          .select('*')
+          .eq('id', numericId)
+          .maybeSingle();
+        if (!byId.error && byId.data) {
+          existingProfile = byId.data;
+        }
+      }
+
       if (existingProfile) {
-        currentUserId = numericId;
+        currentUserId = existingProfile.id;
         myProfile = applyProfileDefaults(existingProfile);
-        localStorage.setItem('rpverse_saved_id', currentUserId);
+        localStorage.setItem('rpverse_saved_id', String(numericId));
         return true;
       }
 
@@ -3565,6 +3591,7 @@
 
       const basePayload = {
         id: numericId,
+        telegram_id: numericId,
         username: defaultUsername,
         fullname: defaultFullname,
         nickname: defaultNickname,
@@ -3578,9 +3605,9 @@
         return false;
       }
 
-      currentUserId = numericId;
+      currentUserId = createdProfile.id;
       myProfile = createdProfile;
-      localStorage.setItem('rpverse_saved_id', currentUserId);
+      localStorage.setItem('rpverse_saved_id', String(numericId));
       return true;
     }
 
@@ -3648,7 +3675,7 @@
       if (!myProfile) return;
       document.getElementById('header-char-name').innerText = myProfile.fullname;
       document.getElementById('char-role').innerText = myProfile.role_type;
-      document.getElementById('tg-id-display').innerText = `@${myProfile.username} • ID: ${myProfile.id}`;
+      document.getElementById('tg-id-display').innerText = `@${myProfile.username} • ID: ${myProfile.telegram_id || myProfile.id}`;
       document.getElementById('money-val').innerText = myProfile.money;
       document.getElementById('bank-val').innerText = myProfile.bank_balance || 0;
       document.getElementById('energy-val').innerText = myProfile.energy + '%';
@@ -3792,7 +3819,8 @@
       const container = document.getElementById('job-listings-container');
       const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
       const cycleIndex = Math.floor(Date.now() / twoDaysMs);
-      const startIndex = Math.abs((currentUserId + cycleIndex) % ALL_JOBS.length);
+      const numericSeed = Number(myProfile?.telegram_id || currentUserId) || 1;
+      const startIndex = Math.abs((numericSeed + cycleIndex) % ALL_JOBS.length);
       const personalJobs = [];
       for (let i = 0; i < 4; i++) personalJobs.push(ALL_JOBS[(startIndex + i) % ALL_JOBS.length]);
 
