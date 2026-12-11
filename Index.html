@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RP Verse - Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #121214;
+      --card: #1e1e24;
+      --accent: #7c5dfa;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --energy: #f59e0b;
+      --sanity: #10b981;
+      --money: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 75px; }
+
+    /* Top Status Bar */
+    .status-header {
+      background: var(--card);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid #2e2e36;
+    }
+    .char-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { background: var(--accent); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: #16161a; padding: 6px 10px; border-radius: 8px; font-size: 12px; display: flex; justify-content: space-between; }
+
+    /* Container & Views */
+    .container { padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Card Style */
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #2a2a32; }
+    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(45deg, #7c5dfa, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .post-actions { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+    /* Job & Shop Buttons */
+    .btn { background: var(--accent); color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; width: 100%; cursor: pointer; margin-top: 8px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); display: flex; justify-content: space-around;
+      padding: 10px 0; border-top: 1px solid #2e2e36;
+    }
+    .nav-item { color: var(--muted); text-align: center; font-size: 11px; cursor: pointer; flex: 1; }
+    .nav-item.active { color: var(--accent); font-weight: bold; }
+    .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header Status Karakter -->
+  <div class="status-header">
+    <div class="char-info">
+      <div>
+        <strong id="char-name">Kaito Kuroba</strong> <span class="badge" id="char-role">OC</span>
+        <div style="font-size: 11px; color: var(--muted);" id="tg-id-display">@kaito_rp • ID: -</div>
+      </div>
+      <div style="text-align: right; font-size: 11px;">
+        Status: <span id="housing-status" style="color: #ef4444;">Homeless (-5 Sanity/hari)</span>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-box"><span>💰</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
+      <div class="stat-box"><span>⚡</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
+      <div class="stat-box"><span>🧠</span> <strong id="sanity-val" style="color: var(--sanity);">85%</strong></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: TIMELINE UPCHAR -->
+    <div id="view-feed" class="view active">
+      <h3 style="margin-bottom: 12px;">Timeline Upchar</h3>
+      <div class="card">
+        <div class="post-header">
+          <div class="avatar">A</div>
+          <div>
+            <strong>Arisaka Ren</strong> <span class="badge" style="background:#ec4899;">CANON</span>
+            <div style="font-size: 11px; color: var(--muted);">@ren_canon • 5m lalu</div>
+          </div>
+        </div>
+        <p style="font-size: 14px; line-height: 1.4;">"Hujan malam ini lumayan deras. Ada yang masih terjaga di distrik pusat? Mari berbincang sejenak." #Upchar #OpenRP</p>
+        <div class="post-actions">
+          <span>❤️ 24</span>
+          <span>💬 6</span>
+          <span>🔁 3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: KERJA & KEBUTUHAN -->
+    <div id="view-city" class="view">
+      <h3 style="margin-bottom: 12px;">Pekerjaan & Hidup</h3>
+      
+      <div class="card">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>🧹 Kerja Shift: Janitor</strong>
+          <span style="color: var(--money); font-weight:bold;">+30 Poin</span>
+        </div>
+        <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Membersihkan gedung perkantoran. Membutuhkan <span style="color:var(--energy)">15 Energy</span>.</p>
+        <button class="btn" onclick="workShift('Janitor', 15, 30)">Mulai Shift Kerja</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>🍜 Makan Ramen Hangat</strong>
+          <span style="color: var(--energy); font-weight:bold;">+25 Energy</span>
+        </div>
+        <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Memulihkan tenaga setelah bekerja. Harga: 15 Poin.</p>
+        <button class="btn btn-outline" onclick="buyFood(15, 25)">Beli Makanan (15 Poin)</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>🏠 Sewa Kamar Kost</strong>
+          <span style="color: var(--sanity); font-weight:bold;">Cegah Sanity Turun</span>
+        </div>
+        <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Tempat berteduh yang layak. Biaya: 100 Poin.</p>
+        <button class="btn btn-outline" onclick="rentHouse(100)">Sewa Kost (100 Poin)</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: NOTIFIKASI INTERAKSI -->
+    <div id="view-notif" class="view">
+      <h3 style="margin-bottom: 12px;">Notifikasi Interaksi</h3>
+      <div class="card" style="font-size: 13px;">
+        👀 <strong>@luna_oc</strong> baru saja melirik / stalk profil karaktermu.
+        <div style="font-size: 11px; color: var(--muted); margin-top:4px;">Baru saja</div>
+      </div>
+      <div class="card" style="font-size: 13px;">
+        ➕ <strong>@kenji_au</strong> mulai mengikuti (following) kamu.
+        <div style="font-size: 11px; color: var(--muted); margin-top:4px;">12 menit lalu</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('feed', this)">
+      <span class="nav-icon">🏠</span>Feed RP
+    </div>
+    <div class="nav-item" onclick="switchTab('city', this)">
+      <span class="nav-icon">💼</span>Kerja & Hidup
+    </div>
+    <div class="nav-item" onclick="switchTab('notif', this)">
+      <span class="nav-icon">🔔</span>Interaksi
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // Ambil ID Telegram otomatis
+    const tgUser = tg.initDataUnsafe?.user;
+    if (tgUser) {
+      document.getElementById('tg-id-display').innerText = `@${tgUser.username || 'player'} • ID: ${tgUser.id}`;
+    }
+
+    // State Simulasi
+    let state = { money: 50, energy: 100, sanity: 85, hasHouse: false };
+
+    function updateUI() {
+      document.getElementById('money-val').innerText = state.money;
+      document.getElementById('energy-val').innerText = state.energy + '%';
+      document.getElementById('sanity-val').innerText = state.sanity + '%';
+    }
+
+    function workShift(job, energyCost, reward) {
+      if (state.energy < energyCost) {
+        tg.showAlert("Energy tidak cukup! Makan atau istirahat dulu.");
+        return;
+      }
+      state.energy -= energyCost;
+      state.money += reward;
+      tg.HapticFeedback?.notificationOccurred('success');
+      updateUI();
+      tg.showAlert(`Selesai shift ${job}! Kamu mendapat +${reward} Poin.`);
+    }
+
+    function buyFood(cost, energyGain) {
+      if (state.money < cost) {
+        tg.showAlert("Poin tidak cukup untuk membeli makanan!");
+        return;
+      }
+      state.money -= cost;
+      state.energy = Math.min(100, state.energy + energyGain);
+      tg.HapticFeedback?.impactOccurred('light');
+      updateUI();
+    }
+
+    function rentHouse(cost) {
+      if (state.hasHouse) {
+        tg.showAlert("Kamu sudah menyewa kost!");
+        return;
+      }
+      if (state.money < cost) {
+        tg.showAlert("Poin belum cukup untuk sewa kost (butuh 100 Poin).");
+        return;
+      }
+      state.money -= cost;
+      state.hasHouse = true;
+      const statusEl = document.getElementById('housing-status');
+      statusEl.innerText = "Kost Nyaman (Aman)";
+      statusEl.style.color = "#10b981";
+      updateUI();
+      tg.showAlert("Selamat! Kamu sekarang tinggal di Kost. Sanity tidak akan berkurang tiap hari.");
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
