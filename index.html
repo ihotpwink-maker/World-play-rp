@@ -29,6 +29,13 @@
     }
     .overlay-screen.active { display: block; }
 
+    .loader-ring {
+      width: 34px; height: 34px; border: 3px solid #2e2e36;
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .status-header {
       background: var(--card);
       padding: 10px 14px;
@@ -41,9 +48,10 @@
     .clickable-user { cursor: pointer; display: flex; align-items: center; gap: 8px; }
     .mini-pp { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; }
     .badge { background: var(--accent); padding: 2px 7px; border-radius: 12px; font-size: 10px; font-weight: bold; }
-    
+    .badge-muted { background: #26262e; color: #d1d5db; padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .stat-box { background: #151519; padding: 5px 6px; border-radius: 7px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-box { background: #151519; padding: 5px 7px; border-radius: 7px; font-size: 10px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
 
     .event-banner {
       background: linear-gradient(90deg, rgba(124,93,250,0.2), rgba(236,72,153,0.2));
@@ -57,15 +65,18 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #2a2a32; }
-    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
+    .post-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .post-author-area { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: linear-gradient(45deg, #7c5dfa, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
-    .post-actions { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
-    .like-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .post-media-img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid #2e2e36; }
+    .post-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .like-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; background: #151519; padding: 4px 10px; border-radius: 8px; border: 1px solid #2a2a32; }
 
     .btn { background: var(--accent); color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; width: 100%; cursor: pointer; margin-top: 8px; font-size: 13px; }
     .btn:active { transform: scale(0.98); }
     .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
-    .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; margin-top: 0; }
+    .btn-secondary { background: #26262e; color: var(--text); border: 1px solid #353540; }
+    .btn-sm { padding: 6px 12px; font-size: 11px; width: auto; margin-top: 0; }
     .btn-pink { background: #ec4899; color: white; }
     .btn-green { background: #10b981; color: white; }
     .btn-danger { background: #ef4444; color: white; }
@@ -87,36 +98,61 @@
     .pill-tab { background: #1e1e24; border: 1px solid #2e2e36; color: var(--muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .pill-tab.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
 
-    .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 10px 12px; position: relative; }
+    .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 10px 16px; position: relative; }
     .pp-glow-wrapper { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
     .pp-glow { position: absolute; inset: -6px; border-radius: 50%; background: var(--glow-color, #7c5dfa); filter: blur(18px); opacity: 0.75; z-index: 1; }
     .pp-circle { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; position: relative; z-index: 2; border: 2px solid rgba(255,255,255,0.25); background: #25252d; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; cursor: pointer; overflow: hidden; }
     .pp-circle img { width: 100%; height: 100%; object-fit: cover; }
 
+    .social-counters {
+      display: flex; justify-content: center; align-items: center; gap: 22px;
+      margin-top: 16px; margin-bottom: 14px;
+    }
+    .social-counter-item {
+      cursor: pointer; font-size: 13px; color: var(--text);
+      padding: 4px 6px; border-radius: 8px; transition: background 0.15s;
+    }
+    .social-counter-item:hover { background: #1e1e24; }
+    .social-counter-item strong { font-weight: 700; color: #fff; }
+    .social-counter-item span { color: var(--muted); margin-left: 3px; }
+
+    .post-counter-pill {
+      background: var(--card); border: 1px solid #2e2e36; color: var(--text);
+      padding: 10px 36px; border-radius: 14px; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-bottom: 6px; transition: border-color 0.15s, transform 0.1s;
+    }
+    .post-counter-pill:active { transform: scale(0.98); border-color: var(--accent); }
+
     .board-4-3 { width: 100%; aspect-ratio: 4 / 3; background: #16161a; border: 1px dashed #3f3f4a; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin-top: 6px; }
     .board-4-3 img { width: 100%; height: 100%; object-fit: cover; }
     .custom-decor-zone { margin-top: 12px; border-radius: 14px; overflow: hidden; }
 
+    .user-list-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: var(--card); border: 1px solid #2a2a32;
+      border-radius: 12px; margin-bottom: 8px; cursor: pointer;
+    }
+
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
       background: var(--card); display: flex; justify-content: space-around;
-      padding: 9px 0; border-top: 1px solid #2e2e36;
+      padding: 8px 0; border-top: 1px solid #2e2e36;
     }
-    .nav-item { color: var(--muted); text-align: center; font-size: 10px; cursor: pointer; flex: 1; }
+    .nav-item { color: var(--muted); text-align: center; font-size: 10px; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .nav-item.active { color: var(--accent); font-weight: bold; }
-    .nav-icon { font-size: 17px; display: block; margin-bottom: 2px; }
+    .nav-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
 
   <div id="loading-screen" class="overlay-screen active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
-    <div style="font-size: 32px; margin-bottom: 10px;">🌌</div>
+    <div class="loader-ring"></div>
     <h3>Memuat RP Verse...</h3>
     <p id="loading-status-text" style="font-size: 12px; color: var(--muted); margin-top: 4px;">Menghubungkan ke database karakter</p>
   </div>
 
   <div id="register-screen" class="overlay-screen">
-    <h2 style="margin-bottom: 4px;">✨ Buat Karakter RP</h2>
+    <h2 style="margin-bottom: 4px;">Buat Karakter RP</h2>
     <p id="reg-id-subtitle" style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">Masukkan ID Telegram kamu untuk menghubungkan akun ke bot.</p>
 
     <div class="card">
@@ -151,11 +187,11 @@
       <label>Pronouns</label>
       <input type="text" id="reg-pronouns" value="He/Him" placeholder="He/Him, She/Her, They/Them">
 
-      <button class="btn" id="btn-submit-register" onclick="registerCharacter()">🚀 Mulai Kehidupan RP</button>
+      <button class="btn" id="btn-submit-register" onclick="registerCharacter()">Mulai Kehidupan RP</button>
     </div>
   </div>
 
-  <div class="status-header">
+  <div class="status-header" id="main-status-header">
     <div class="char-info">
       <div class="clickable-user" onclick="openProfile(currentUserId)">
         <div class="mini-pp" id="header-mini-pp">?</div>
@@ -166,37 +202,48 @@
       </div>
       <div style="text-align: right; font-size: 10px;">
         <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
-        <div style="color: var(--muted);">🛡️ Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
+        <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
       </div>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-box" title="Uang Tunai"><span>💰</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
-      <div class="stat-box" title="Saldo Bank"><span>🏦</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
-      <div class="stat-box" title="Energy"><span>⚡</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
-      <div class="stat-box" title="Sanity"><span>🧠</span> <strong id="sanity-val" style="color: var(--sanity);">85%</strong></div>
-      <div class="stat-box" title="Kesehatan"><span>❤️</span> <strong id="health-val" style="color: var(--health);">100%</strong></div>
-      <div class="stat-box" title="Kebahagiaan"><span>😊</span> <strong id="happy-val" style="color: var(--happy);">80%</strong></div>
-      <div class="stat-box" title="Kekuatan"><span>💪</span> <strong id="strength-val" style="color: var(--strength);">5</strong></div>
-      <div class="stat-box" title="Status Cinta"><span>💍</span> <strong id="love-short-val" style="font-size:10px;">Single</strong></div>
+      <div class="stat-box" title="Uang Tunai"><span>Cash</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
+      <div class="stat-box" title="Saldo Bank"><span>Bank</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
+      <div class="stat-box" title="Energy"><span>Energy</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
+      <div class="stat-box" title="Sanity"><span>Sanity</span> <strong id="sanity-val" style="color: var(--sanity);">85%</strong></div>
+      <div class="stat-box" title="Kesehatan"><span>Health</span> <strong id="health-val" style="color: var(--health);">100%</strong></div>
+      <div class="stat-box" title="Kebahagiaan"><span>Mood</span> <strong id="happy-val" style="color: var(--happy);">80%</strong></div>
+      <div class="stat-box" title="Kekuatan"><span>STR</span> <strong id="strength-val" style="color: var(--strength);">5</strong></div>
+      <div class="stat-box" title="Status Cinta"><span>Status</span> <strong id="love-short-val" style="font-size:10px; color:#f4f4f6;">Single</strong></div>
     </div>
   </div>
 
   <div class="event-banner" id="global-event-banner">
-    <span id="global-event-text">🎉 Memuat Event Kota...</span>
-    <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4h</span>
+    <span id="global-event-text">Memuat Event Kota...</span>
+    <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4j</span>
   </div>
 
   <div class="container">
     <div id="view-feed" class="view active">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
         <h3>Timeline Upchar</h3>
-        <button class="btn btn-sm btn-outline" onclick="loadPosts()">🔄 Refresh</button>
+        <button class="btn btn-sm btn-outline" onclick="loadPosts()">Refresh</button>
       </div>
 
       <div class="card">
-        <textarea id="new-post-content" rows="2" placeholder="Tulis status upchar atau ajakan plot RP hari ini..."></textarea>
-        <button class="btn btn-sm" style="width:100%;" onclick="createPost()">✍️ Posting Upchar</button>
+        <div style="display:flex; gap:8px; margin-bottom:6px;">
+          <select id="new-post-type" style="margin:0; width:auto; flex:1;" onchange="togglePostMediaInput()">
+            <option value="blog">Blog (Text)</option>
+            <option value="media">Media</option>
+            <option value="story">Story</option>
+          </select>
+          <button type="button" id="btn-pick-post-media" class="btn btn-sm btn-secondary" style="display:none;" onclick="document.getElementById('input-post-media-file').click()">Pilih Gambar</button>
+        </div>
+        <input type="file" id="input-post-media-file" accept="image/*" style="display:none;" onchange="handlePostMediaSelect(event)">
+        <div id="post-media-preview-label" style="display:none; font-size:11px; color:var(--accent); margin-bottom:6px;"></div>
+
+        <textarea id="new-post-content" rows="2" placeholder="Tulis status upchar, blog, atau ajakan plot RP hari ini..."></textarea>
+        <button class="btn btn-sm" style="width:100%;" onclick="createPost()">Posting Upchar</button>
       </div>
 
       <div id="feed-posts-container">
@@ -206,62 +253,62 @@
 
     <div id="view-city" class="view">
       <div class="pill-tabs">
-        <div class="pill-tab active" onclick="switchCitySub('work', this)">💼 Kerja & Gym</div>
-        <div class="pill-tab" onclick="switchCitySub('bank', this)">🏦 Bank & Saham</div>
-        <div class="pill-tab" onclick="switchCitySub('home', this)">🏠 Hunian & Keamanan</div>
-        <div class="pill-tab" onclick="switchCitySub('shop', this)">🏥 Klinik & Hiburan</div>
+        <div class="pill-tab active" onclick="switchCitySub('work', this)">Kerja & Gym</div>
+        <div class="pill-tab" onclick="switchCitySub('bank', this)">Bank & Saham</div>
+        <div class="pill-tab" onclick="switchCitySub('home', this)">Hunian & Keamanan</div>
+        <div class="pill-tab" onclick="switchCitySub('shop', this)">Klinik & Hiburan</div>
       </div>
 
       <div id="city-sub-work" class="city-sub">
         <div class="card" style="border-color: var(--accent);">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <strong>📋 Bursa Lowongan Kerja</strong>
+              <strong>Bursa Lowongan Kerja</strong>
               <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">Status: <strong id="city-job-status" style="color: #c4b5fd;">Pengangguran</strong></div>
             </div>
-            <button class="btn btn-sm" onclick="openJobSearchPage()">Cari Kerjaan →</button>
+            <button class="btn btn-sm" onclick="openJobSearchPage()">Cari Kerjaan</button>
           </div>
         </div>
 
         <div id="active-shift-card" class="card" style="display: none;">
           <div style="display:flex; justify-content:space-between;">
-            <strong id="active-job-title">🧹 Shift Kerja</strong>
+            <strong id="active-job-title">Shift Kerja</strong>
             <span id="active-job-reward" style="color: var(--money); font-weight:bold;">+30 Poin</span>
           </div>
           <p id="active-job-desc" style="font-size: 12px; color: var(--muted); margin: 4px 0;">Deskripsi pekerjaan.</p>
-          <div style="font-size: 11px; color: #f59e0b; margin-bottom: 6px;">🎲 5% peluang memicu Event Kejadian Kerja setiap shift!</div>
+          <div style="font-size: 11px; color: #f59e0b; margin-bottom: 6px;">5% peluang memicu Event Kejadian Kerja setiap shift.</div>
           <button class="btn" onclick="doActiveShift()">Mulai Shift Kerja</button>
         </div>
 
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>🏋️ Latihan Fisik / Gym</strong>
-            <span style="color: var(--strength); font-weight:bold;">+2 💪 Kekuatan</span>
+            <strong>Latihan Fisik / Gym</strong>
+            <span style="color: var(--strength); font-weight:bold;">+2 Kekuatan</span>
           </div>
-          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Tingkatkan kekuatan fisik. Jika Kekuatan ≥ 10 saat Homeless, keamanan naik dari 0% ke 2%! Biaya: 15 Poin & -15 Energy.</p>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Tingkatkan kekuatan fisik. Jika Kekuatan minimal 10 saat Homeless, keamanan naik dari 0% ke 2%. Biaya: 15 Poin & -15 Energy.</p>
           <button class="btn btn-outline" onclick="trainStrength()">Latihan Sekarang (15 Poin)</button>
         </div>
       </div>
 
       <div id="city-sub-bank" class="city-sub" style="display:none;">
         <div class="card">
-          <h4>🏦 Bank Sentral RP Verse</h4>
-          <p style="font-size: 12px; color: var(--muted); margin: 4px 0 10px;">Uang di Bank 100% aman dari event Perampokan Kota!</p>
+          <h4>Bank Sentral RP Verse</h4>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0 10px;">Uang di Bank 100% aman dari event Perampokan Kota.</p>
           <div style="display:flex; justify-content:space-between; background:#141418; padding:10px; border-radius:10px; margin-bottom:10px;">
             <span>Dompet: <strong id="bank-tab-cash" style="color:var(--money);">50</strong></span>
             <span>Tabungan Bank: <strong id="bank-tab-saved" style="color:#60a5fa;">0</strong></span>
           </div>
           <input type="number" id="bank-amount-input" placeholder="Masukkan jumlah poin...">
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <button class="btn btn-sm" style="width:100%;" onclick="bankTransaction('deposit')">📥 Setor ke Bank</button>
-            <button class="btn btn-sm btn-outline" style="width:100%;" onclick="bankTransaction('withdraw')">📤 Tarik Tunai</button>
+            <button class="btn btn-sm" style="width:100%;" onclick="bankTransaction('deposit')">Setor ke Bank</button>
+            <button class="btn btn-sm btn-outline" style="width:100%;" onclick="bankTransaction('withdraw')">Tarik Tunai</button>
           </div>
         </div>
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h4>📈 Bursa Saham (RPX Corp)</h4>
-            <span id="stock-trend-badge" class="badge" style="background:#10b981;">▲ Naik</span>
+            <h4>Bursa Saham (RPX Corp)</h4>
+            <span id="stock-trend-badge" class="badge" style="background:#10b981;">Naik</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Harga saham berubah secara real-time tiap beberapa detik.</p>
           <div style="background:#141418; padding:12px; border-radius:10px; margin:10px 0; display:flex; justify-content:space-between; align-items:center;">
@@ -283,7 +330,7 @@
 
       <div id="city-sub-home" class="city-sub" style="display:none;">
         <div class="card">
-          <h4>🛡️ Status Hunian & Keamanan</h4>
+          <h4>Status Hunian & Keamanan</h4>
           <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Keamanan melindungi uang tunaimu saat terjadi Event Perampokan dan mencegah penurunan Sanity harian.</p>
           <div style="margin-top:8px; font-size:13px;">
             Hunian Saat Ini: <strong id="home-sub-current" style="color:var(--accent);">Homeless</strong> (Keamanan: <strong id="home-sub-sec">0%</strong>)
@@ -292,8 +339,8 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>🛏️ Sewa Kamar Kost</strong>
-            <span style="color: var(--sanity); font-weight:bold;">🛡️ Keamanan 26%</span>
+            <strong>Sewa Kamar Kost</strong>
+            <span style="color: var(--sanity); font-weight:bold;">Keamanan 26%</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Mencegah Sanity turun setiap hari. Harga: <span class="price-tag" data-base="100">100</span> Poin.</p>
           <button class="btn btn-outline" onclick="buyHousing('kost', 100)">Pindah ke Kost</button>
@@ -301,8 +348,8 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>🏡 Beli Perumahan Biasa</strong>
-            <span style="color: var(--sanity); font-weight:bold;">🛡️ Keamanan 40%</span>
+            <strong>Beli Perumahan Biasa</strong>
+            <span style="color: var(--sanity); font-weight:bold;">Keamanan 40%</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Lingkungan ramah & cukup aman. Harga: <span class="price-tag" data-base="350">350</span> Poin.</p>
           <button class="btn btn-outline" onclick="buyHousing('perumahan', 350)">Beli Perumahan Biasa</button>
@@ -310,8 +357,8 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>🏰 Beli Rumah Komplek Elit</strong>
-            <span style="color: var(--sanity); font-weight:bold;">🛡️ Keamanan 68%</span>
+            <strong>Beli Rumah Komplek Elit</strong>
+            <span style="color: var(--sanity); font-weight:bold;">Keamanan 68%</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Penjagaan ketat 24 jam + bonus +10 Kebahagiaan. Harga: <span class="price-tag" data-base="900">900</span> Poin.</p>
           <button class="btn" onclick="buyHousing('komplek_elit', 900)">Beli Komplek Elit</button>
@@ -321,8 +368,8 @@
       <div id="city-sub-shop" class="city-sub" style="display:none;">
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>🍜 Makan Ramen Hangat</strong>
-            <span style="color: var(--energy); font-weight:bold;">+25 ⚡ Energy</span>
+            <strong>Makan Ramen Hangat</strong>
+            <span style="color: var(--energy); font-weight:bold;">+25 Energy</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Harga: <span class="price-tag" data-base="15">15</span> Poin.</p>
           <button class="btn btn-outline" onclick="consumeItem(15, { energy: 25 })">Beli Ramen</button>
@@ -330,8 +377,8 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>💊 Check-up & Vitamin Klinik</strong>
-            <span style="color: var(--health); font-weight:bold;">+30 ❤️ Kesehatan</span>
+            <strong>Check-up & Vitamin Klinik</strong>
+            <span style="color: var(--health); font-weight:bold;">+30 Kesehatan</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Memulihkan kondisi fisik karakter. Harga: <span class="price-tag" data-base="25">25</span> Poin.</p>
           <button class="btn btn-outline" onclick="consumeItem(25, { health: 30 })">Berobat ke Klinik</button>
@@ -339,8 +386,8 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
-            <strong>🎡 Nonton Bioskop / Hiburan Kota</strong>
-            <span style="color: var(--happy); font-weight:bold;">+25 😊 Bahagia & +15 🧠 Sanity</span>
+            <strong>Nonton Bioskop / Hiburan Kota</strong>
+            <span style="color: var(--happy); font-weight:bold;">+25 Bahagia & +15 Sanity</span>
           </div>
           <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Menghilangkan stres karakter. Harga: <span class="price-tag" data-base="30">30</span> Poin.</p>
           <button class="btn btn-outline" onclick="consumeItem(30, { happiness: 25, sanity: 15 })">Nikmati Hiburan</button>
@@ -350,7 +397,7 @@
 
     <div id="view-jobs" class="view">
       <div class="subpage-header">
-        <button class="back-btn" onclick="switchTab('city')">← Kembali</button>
+        <button class="back-btn" onclick="switchTab('city')">Kembali</button>
         <div class="job-status-pill" id="job-page-status">Status: Pengangguran</div>
       </div>
 
@@ -365,7 +412,7 @@
     <div id="view-notif" class="view">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
         <h3>Interaksi & Hubungan</h3>
-        <button class="btn btn-sm btn-outline" onclick="loadNotifications()">🔄 Refresh</button>
+        <button class="btn btn-sm btn-outline" onclick="loadNotifications()">Refresh</button>
       </div>
 
       <div id="relationship-requests-container"></div>
@@ -377,8 +424,8 @@
 
     <div id="view-profile" class="view">
       <div class="subpage-header">
-        <button class="back-btn" onclick="switchTab('feed')">← Kembali</button>
-        <button class="btn btn-sm" id="btn-toggle-edit-profile" onclick="toggleEditProfile()">✏️ Edit & Decor</button>
+        <button class="back-btn" onclick="switchTab('feed')">Kembali</button>
+        <button class="btn btn-sm" id="btn-toggle-edit-profile" onclick="toggleEditProfile()">Edit & Decor</button>
       </div>
 
       <div id="profile-display-mode">
@@ -395,27 +442,51 @@
           <h2 id="prof-fullname" style="font-size: 20px;">Nama Karakter</h2>
           <div style="font-size: 13px; color: var(--accent); font-weight: 600;" id="prof-nickname">"Nickname" (@username)</div>
           <div style="font-size: 12px; color: var(--muted); margin-top: 6px;" id="prof-meta">Pronouns • 17 Tahun • Pengangguran</div>
-          <div style="font-size: 12px; color: #f472b6; font-weight: bold; margin-top: 4px;" id="prof-relationship">💍 Status: Single</div>
+          <div style="font-size: 12px; color: #f472b6; font-weight: bold; margin-top: 4px;" id="prof-relationship">Status: Single</div>
 
-          <div id="other-player-actions" style="display:none; gap:8px; margin-top:12px; width:100%; max-width:300px;">
-            <button class="btn btn-sm btn-pink" style="flex:1;" onclick="sendRelationshipRequest('Pacaran')">💕 Tembak Pacaran</button>
-            <button class="btn btn-sm" style="flex:1;" onclick="sendRelationshipRequest('Married')">💍 Lamar Married</button>
+          <div id="other-player-actions" style="display:none; flex-direction:column; gap:8px; margin-top:12px; width:100%; max-width:300px;">
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" id="btn-follow-toggle" style="flex:1;" onclick="toggleFollowUser()">Follow</button>
+              <button class="btn btn-sm btn-secondary" id="btn-friend-toggle" style="flex:1;" onclick="toggleFriendUser()">Add Friend</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm btn-pink" style="flex:1;" onclick="sendRelationshipRequest('Pacaran')">Tembak Pacaran</button>
+              <button class="btn btn-sm btn-outline" style="flex:1;" onclick="sendRelationshipRequest('Married')">Lamar Married</button>
+            </div>
           </div>
+
+          <div class="social-counters">
+            <div class="social-counter-item" onclick="openConnectionsPage('friends')">
+              <strong id="prof-friends-count">0</strong><span>Friends</span>
+            </div>
+            <div class="social-counter-item" onclick="openConnectionsPage('followers')">
+              <strong id="prof-followers-count">0</strong><span>followers</span>
+            </div>
+            <div class="social-counter-item" onclick="openConnectionsPage('following')">
+              <strong id="prof-following-count">0</strong><span>following</span>
+            </div>
+          </div>
+
+          <button class="post-counter-pill" id="prof-post-count-btn" onclick="openProfilePostsPage('all')">0 Post</button>
         </div>
 
         <div class="card">
-          <strong style="font-size: 13px;">📜 Lore Karakter</strong>
+          <strong style="font-size: 13px;">Lore Karakter</strong>
           <p id="prof-lore" style="font-size: 13px; color: #d1d5db; line-height: 1.5; margin-top: 6px;">-</p>
         </div>
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size: 13px;">🖼️ Board Personal (4:3)</strong>
+            <strong style="font-size: 13px;">Board Personal (4:3)</strong>
             <span id="upload-board-hint" style="font-size: 11px; color: var(--accent); cursor:pointer;" onclick="triggerBoardUpload()">+ Upload Board</span>
           </div>
           <div class="board-4-3" id="prof-board-box" onclick="triggerBoardUpload()">
-            <span style="font-size: 24px;">🗂️</span>
-            <span style="font-size: 12px; color: var(--muted); margin-top: 4px;">Belum ada Board Profile (Rasio 4:3)</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span style="font-size: 12px; color: var(--muted); margin-top: 6px;">Tap untuk upload Board Profile (Rasio 4:3)</span>
           </div>
           <input type="file" id="input-board-file" accept="image/*" style="display:none;" onchange="handleBoardUpload(event)">
         </div>
@@ -446,27 +517,71 @@
           <label>Lore Karakter</label>
           <textarea id="edit-lore" rows="4"></textarea>
 
-          <label>🎨 Custom Coding Hias Profile (HTML / CSS Bebas)</label>
+          <label>Custom Coding Hias Profile (HTML / CSS Bebas)</label>
           <textarea id="edit-decor-code" rows="5"></textarea>
 
-          <button class="btn" onclick="saveProfileChanges()">💾 Simpan ke Database</button>
+          <button class="btn" onclick="saveProfileChanges()">Simpan ke Database</button>
         </div>
+      </div>
+    </div>
+
+    <div id="view-connections" class="view">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openProfile(viewingProfileId)">Kembali ke Profil</button>
+        <strong id="connections-header-title" style="font-size: 13px;">Koneksi</strong>
+      </div>
+
+      <div class="pill-tabs">
+        <div class="pill-tab" id="conn-tab-friends" onclick="switchConnectionsTab('friends')">Friends</div>
+        <div class="pill-tab" id="conn-tab-followers" onclick="switchConnectionsTab('followers')">Followers</div>
+        <div class="pill-tab" id="conn-tab-following" onclick="switchConnectionsTab('following')">Following</div>
+      </div>
+
+      <div id="connections-list-container">
+        <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat daftar...</p>
+      </div>
+    </div>
+
+    <div id="view-profile-posts" class="view">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openProfile(viewingProfileId)">Kembali ke Profil</button>
+        <strong id="prof-posts-header-title" style="font-size: 13px;">Postingan</strong>
+      </div>
+
+      <div class="pill-tabs">
+        <div class="pill-tab active" id="ppost-tab-all" onclick="filterProfilePosts('all')">Semua</div>
+        <div class="pill-tab" id="ppost-tab-blog" onclick="filterProfilePosts('blog')">Blog (Text)</div>
+        <div class="pill-tab" id="ppost-tab-media" onclick="filterProfilePosts('media')">Media</div>
+        <div class="pill-tab" id="ppost-tab-story" onclick="filterProfilePosts('story')">Story</div>
+        <div class="pill-tab" id="ppost-tab-archive" onclick="filterProfilePosts('archive')">Archive</div>
+      </div>
+
+      <div id="profile-posts-list-container">
+        <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat postingan...</p>
       </div>
     </div>
   </div>
 
   <div class="bottom-nav">
     <div class="nav-item active" id="nav-feed" onclick="switchTab('feed')">
-      <span class="nav-icon">🏠</span>Feed RP
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </span>Feed RP
     </div>
     <div class="nav-item" id="nav-city" onclick="switchTab('city')">
-      <span class="nav-icon">🏙️</span>Kota & Ekonomi
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="18"></line><line x1="15" y1="22" x2="15" y2="18"></line><line x1="9" y1="6" x2="9" y2="6.01"></line><line x1="15" y1="6" x2="15" y2="6.01"></line><line x1="9" y1="10" x2="9" y2="10.01"></line><line x1="15" y1="10" x2="15" y2="10.01"></line><line x1="9" y1="14" x2="9" y2="14.01"></line><line x1="15" y1="14" x2="15" y2="14.01"></line></svg>
+      </span>Kota & Ekonomi
     </div>
     <div class="nav-item" id="nav-notif" onclick="switchTab('notif')">
-      <span class="nav-icon">🔔</span>Interaksi
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      </span>Interaksi
     </div>
     <div class="nav-item" id="nav-profile" onclick="openProfile(currentUserId)">
-      <span class="nav-icon">👤</span>Profil
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </span>Profil
     </div>
   </div>
 
@@ -493,17 +608,24 @@
     let currentUserId = tgUser?.id || Number(localStorage.getItem('rpverse_saved_id')) || null;
     let myProfile = null;
     let viewingProfileId = currentUserId;
+    let viewingProfileData = null;
     let currentStockPrice = 50;
 
+    let cachedFriendsIds = [];
+    let cachedFollowersIds = [];
+    let cachedFollowingIds = [];
+    let cachedProfilePosts = [];
+    let selectedPostMediaDataUrl = null;
+
     const ALL_JOBS = [
-      { id: 'robber_novice', title: '🥷 Perampok (Pemula)', energy: 20, reward: 45, desc: 'Menyelinap di gang belakang distrik kumuh.' },
-      { id: 'fire_janitor', title: '🧯 Pemadam (Janitor)', energy: 15, reward: 30, desc: 'Membersihkan peralatan dan markas pemadam kebakaran.' },
-      { id: 'night_barista', title: '☕ Barista Shift Malam', energy: 15, reward: 32, desc: 'Menyeduh kopi untuk para karakter yang begadang.' },
-      { id: 'dark_courier', title: '📦 Kurir Paket Misterius', energy: 18, reward: 38, desc: 'Mengantar kotak tersegel tanpa bertanya apa isinya.' },
-      { id: 'street_busker', title: '🎸 Pengamen Distrik Pusat', energy: 10, reward: 22, desc: 'Menghibur pejalan kaki dengan alunan musik.' },
-      { id: 'lab_assistant', title: '🧪 Asisten Lab Alkimia', energy: 25, reward: 55, desc: 'Membantu meracik ramuan penstabil sanity.' },
-      { id: 'bouncer', title: '🛡️ Penjaga Klub Malam', energy: 20, reward: 40, desc: 'Memastikan tidak ada keributan antar karakter.' },
-      { id: 'archivist', title: '📚 Penjaga Arsip Kota', energy: 12, reward: 26, desc: 'Merapikan catatan lore dan dokumen lama.' }
+      { id: 'robber_novice', title: 'Perampok (Pemula)', energy: 20, reward: 45, desc: 'Menyelinap di gang belakang distrik kumuh.' },
+      { id: 'fire_janitor', title: 'Pemadam (Janitor)', energy: 15, reward: 30, desc: 'Membersihkan peralatan dan markas pemadam kebakaran.' },
+      { id: 'night_barista', title: 'Barista Shift Malam', energy: 15, reward: 32, desc: 'Menyeduh kopi untuk para karakter yang begadang.' },
+      { id: 'dark_courier', title: 'Kurir Paket Misterius', energy: 18, reward: 38, desc: 'Mengantar kotak tersegel tanpa bertanya apa isinya.' },
+      { id: 'street_busker', title: 'Pengamen Distrik Pusat', energy: 10, reward: 22, desc: 'Menghibur pejalan kaki dengan alunan musik.' },
+      { id: 'lab_assistant', title: 'Asisten Lab Alkimia', energy: 25, reward: 55, desc: 'Membantu meracik ramuan penstabil sanity.' },
+      { id: 'bouncer', title: 'Penjaga Klub Malam', energy: 20, reward: 40, desc: 'Memastikan tidak ada keributan antar karakter.' },
+      { id: 'archivist', title: 'Penjaga Arsip Kota', energy: 12, reward: 26, desc: 'Merapikan catatan lore dan dokumen lama.' }
     ];
 
     function getGlobal4DayEvent() {
@@ -513,9 +635,9 @@
       const hoursLeft = Math.max(1, Math.round((nextCycleMs - Date.now()) / (1000 * 60 * 60)));
 
       const events = [
-        { id: 'celebration', label: '🎉 Event 4 Hari: Pesta Perayaan Kota (Gaji +20% & Bahagia +5)', salaryMult: 1.2, discountMult: 1.0 },
-        { id: 'discount', label: '🏷️ Event 4 Hari: Diskon Besar Kota (Semua Harga -25%)', salaryMult: 1.0, discountMult: 0.75 },
-        { id: 'robbery', label: '🚨 Event 4 Hari: Gelombang Perampokan! (Simpan Uang di Bank)', salaryMult: 1.0, discountMult: 1.0 }
+        { id: 'celebration', label: 'Event 4 Hari: Pesta Perayaan Kota (Gaji +20% & Bahagia +5)', salaryMult: 1.2, discountMult: 1.0 },
+        { id: 'discount', label: 'Event 4 Hari: Diskon Besar Kota (Semua Harga -25%)', salaryMult: 1.0, discountMult: 0.75 },
+        { id: 'robbery', label: 'Event 4 Hari: Gelombang Perampokan! (Simpan Uang di Bank)', salaryMult: 1.0, discountMult: 1.0 }
       ];
       return { ...events[cycleIndex % events.length], hoursLeft };
     }
@@ -544,10 +666,10 @@
         if (priceEl && trendEl) {
           priceEl.innerText = `${currentStockPrice} Poin`;
           if (change >= 0) {
-            trendEl.innerText = `▲ +${change}`;
+            trendEl.innerText = `Naik +${change}`;
             trendEl.style.background = '#10b981';
           } else {
-            trendEl.innerText = `▼ ${change}`;
+            trendEl.innerText = `Turun ${change}`;
             trendEl.style.background = '#ef4444';
           }
         }
@@ -628,11 +750,10 @@
       viewingProfileId = finalTgId;
       localStorage.setItem('rpverse_saved_id', String(finalTgId));
 
-      // Jika ID sudah pernah terdaftar sebelumnya, langsung masuk ke akun tersebut
       const existing = await db.from('profiles').select('*').eq('telegram_id', finalTgId).maybeSingle();
       if (existing.data) {
         myProfile = existing.data;
-        btn.disabled = false; btn.innerText = "🚀 Mulai Kehidupan RP";
+        btn.disabled = false; btn.innerText = "Mulai Kehidupan RP";
         document.getElementById('register-screen').classList.remove('active');
         updateUI();
         loadPosts();
@@ -645,11 +766,11 @@
         telegram_id: finalTgId,
         username, fullname, nickname, role_type, pronouns, age,
         lore: 'Karakter baru di dunia RP Verse.',
-        custom_decor: `<div style="background:rgba(124,93,250,0.15); border:1px solid #7c5dfa; padding:12px; border-radius:12px; text-align:center; font-size:12px;">✨ Halo, aku ${fullname}! Open for RP. ✨</div>`
+        custom_decor: `<div style="background:rgba(124,93,250,0.15); border:1px solid #7c5dfa; padding:12px; border-radius:12px; text-align:center; font-size:12px;">Halo, aku ${fullname}. Open for RP.</div>`
       };
 
       const { data, error } = await db.from('profiles').insert([newChar]).select().single();
-      btn.disabled = false; btn.innerText = "🚀 Mulai Kehidupan RP";
+      btn.disabled = false; btn.innerText = "Mulai Kehidupan RP";
 
       if (error) return notifyUser("Gagal daftar: " + error.message);
 
@@ -676,7 +797,7 @@
           if (Math.random() * 100 < chanceRobbed) {
             const stolen = Math.floor(myProfile.money * 0.3);
             updates.money = myProfile.money - stolen;
-            notifyUser(`🚨 Rumahmu dibobol perampok saat Event Perampokan! Kehilangan ${stolen} Poin tunai (Keamanan ${sec}%). Simpan uang di Bank!`);
+            notifyUser(`Rumahmu dibobol perampok saat Event Perampokan! Kehilangan ${stolen} Poin tunai (Keamanan ${sec}%). Simpan uang di Bank!`);
           }
         }
         await syncStatsToDB(updates);
@@ -800,9 +921,9 @@
               <span style="color: var(--money); font-weight:bold;">+${job.reward} Poin</span>
             </div>
             <p style="font-size: 12px; color: var(--muted); margin: 6px 0;">${job.desc}</p>
-            <div style="font-size: 11px; color: var(--energy); margin-bottom: 6px;">⚡ Biaya Tenaga: -${job.energy} Energy / shift</div>
+            <div style="font-size: 11px; color: var(--energy); margin-bottom: 6px;">Biaya Tenaga: -${job.energy} Energy / shift</div>
             <button class="btn ${isCurrent ? 'btn-outline' : ''}" onclick="selectJob('${job.id}')">
-              ${isCurrent ? '✅ Sedang Bekerja di Sini' : 'Ambil Pekerjaan Ini'}
+              ${isCurrent ? 'Sedang Bekerja di Sini' : 'Ambil Pekerjaan Ini'}
             </button>
           </div>
         `;
@@ -816,7 +937,7 @@
       if (!chosen) return;
       await syncStatsToDB({ current_job: chosen.title });
       openJobSearchPage();
-      notifyUser(`Kamu sekarang bekerja sebagai ${chosen.title}!`);
+      notifyUser(`Kamu sekarang bekerja sebagai ${chosen.title}.`);
     }
 
     async function doActiveShift() {
@@ -834,9 +955,9 @@
 
       if (Math.random() < 0.05) {
         const workEvents = [
-          { msg: "🍀 EVENT KERJA (5%): Kamu menemukan dompet jatuh milik bangsawan! Bonus +50 Poin!", money: 50, health: 0, happy: 10 },
-          { msg: "🤕 EVENT KERJA (5%): Terpeleset saat shift! Kesehatan -10% tapi bos memberi santunan +20 Poin.", money: 20, health: -10, happy: -5 },
-          { msg: "🌟 EVENT KERJA (5%): Kinerjamu dipuji pelanggan VIP! Kebahagiaan +15% & Tip +35 Poin!", money: 35, health: 0, happy: 15 }
+          { msg: "EVENT KERJA (5%): Kamu menemukan dompet jatuh milik bangsawan! Bonus +50 Poin.", money: 50, health: 0, happy: 10 },
+          { msg: "EVENT KERJA (5%): Terpeleset saat shift! Kesehatan -10% tapi bos memberi santunan +20 Poin.", money: 20, health: -10, happy: -5 },
+          { msg: "EVENT KERJA (5%): Kinerjamu dipuji pelanggan VIP! Kebahagiaan +15% & Tip +35 Poin.", money: 35, health: 0, happy: 15 }
         ];
         const picked = workEvents[Math.floor(Math.random() * workEvents.length)];
         earned += picked.money;
@@ -863,7 +984,7 @@
         energy: myProfile.energy - 15,
         strength: newStr
       });
-      notifyUser(`💪 Latihan selesai! Kekuatan sekarang: ${newStr} poin.`);
+      notifyUser(`Latihan selesai! Kekuatan sekarang: ${newStr} poin.`);
     }
 
     async function bankTransaction(type) {
@@ -877,14 +998,14 @@
           money: myProfile.money - amount,
           bank_balance: (myProfile.bank_balance || 0) + amount
         });
-        notifyUser(`📥 Berhasil setor ${amount} Poin ke Bank.`);
+        notifyUser(`Berhasil setor ${amount} Poin ke Bank.`);
       } else {
         if ((myProfile.bank_balance || 0) < amount) return notifyUser("Saldo Bank tidak cukup!");
         await syncStatsToDB({
           money: myProfile.money + amount,
           bank_balance: (myProfile.bank_balance || 0) - amount
         });
-        notifyUser(`📤 Berhasil tarik ${amount} Poin ke dompet.`);
+        notifyUser(`Berhasil tarik ${amount} Poin ke dompet.`);
       }
     }
 
@@ -896,14 +1017,14 @@
           money: myProfile.money - currentStockPrice,
           stock_shares: shares + 1
         });
-        notifyUser(`📈 Berhasil membeli 1 lembar saham RPX Corp seharga ${currentStockPrice} Poin!`);
+        notifyUser(`Berhasil membeli 1 lembar saham RPX Corp seharga ${currentStockPrice} Poin.`);
       } else {
         if (shares <= 0) return notifyUser("Kamu tidak memiliki lembar saham untuk dijual.");
         await syncStatsToDB({
           money: myProfile.money + currentStockPrice,
           stock_shares: shares - 1
         });
-        notifyUser(`💰 Berhasil menjual 1 lembar saham seharga ${currentStockPrice} Poin!`);
+        notifyUser(`Berhasil menjual 1 lembar saham seharga ${currentStockPrice} Poin.`);
       }
     }
 
@@ -922,7 +1043,7 @@
         updates.happiness = Math.min(100, (myProfile.happiness ?? 80) + 10);
       }
       await syncStatsToDB(updates);
-      notifyUser(`🏠 Selamat! Kamu sekarang tinggal di ${formatHouseName(houseType)} (Keamanan ${calculateSecurity(myProfile)}%).`);
+      notifyUser(`Selamat! Kamu sekarang tinggal di ${formatHouseName(houseType)} (Keamanan ${calculateSecurity(myProfile)}%).`);
     }
 
     async function consumeItem(baseCost, effects) {
@@ -937,20 +1058,57 @@
       if (effects.sanity) updates.sanity = Math.min(100, myProfile.sanity + effects.sanity);
 
       await syncStatsToDB(updates);
-      notifyUser("✅ Berhasil digunakan!");
+      notifyUser("Berhasil digunakan.");
+    }
+
+    function togglePostMediaInput() {
+      const pType = document.getElementById('new-post-type').value;
+      const btnPick = document.getElementById('btn-pick-post-media');
+      const label = document.getElementById('post-media-preview-label');
+      if (pType === 'media' || pType === 'story') {
+        btnPick.style.display = 'inline-block';
+      } else {
+        btnPick.style.display = 'none';
+        selectedPostMediaDataUrl = null;
+        label.style.display = 'none';
+      }
+    }
+
+    function handlePostMediaSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressAndProcessImage(file, 640, (dataUrl) => {
+        selectedPostMediaDataUrl = dataUrl;
+        const label = document.getElementById('post-media-preview-label');
+        label.innerText = `Gambar terlampir: ${file.name}`;
+        label.style.display = 'block';
+      });
     }
 
     async function createPost() {
       const content = document.getElementById('new-post-content').value.trim();
-      if (!content) return;
+      const postType = document.getElementById('new-post-type').value;
+      if (!content && !selectedPostMediaDataUrl) return;
+
       document.getElementById('new-post-content').value = '';
+      const mediaPayload = selectedPostMediaDataUrl;
+      selectedPostMediaDataUrl = null;
+      document.getElementById('post-media-preview-label').style.display = 'none';
+      document.getElementById('new-post-type').value = 'blog';
+      togglePostMediaInput();
 
       const { error } = await db.from('posts').insert([{
         author_id: currentUserId,
-        content: content
+        content: content,
+        post_type: postType,
+        media_url: mediaPayload,
+        is_archived: false
       }]);
 
-      if (!error) loadPosts();
+      if (error) {
+        return notifyUser("Gagal posting: " + error.message);
+      }
+      loadPosts();
     }
 
     async function loadPosts() {
@@ -959,32 +1117,44 @@
         .from('posts')
         .select('*, profiles(telegram_id, username, fullname, role_type, avatar_url)')
         .order('created_at', { ascending: false })
-        .limit(30);
+        .limit(40);
 
-      if (error || !data || data.length === 0) {
-        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada postingan upchar. Jadilah yang pertama!</p>';
+      if (error || !data) {
+        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada postingan upchar.</p>';
+        return;
+      }
+
+      const visiblePosts = data.filter(p => !p.is_archived);
+      if (visiblePosts.length === 0) {
+        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada postingan upchar. Jadilah yang pertama.</p>';
         return;
       }
 
       container.innerHTML = '';
-      data.forEach(post => {
+      visiblePosts.forEach(post => {
         const author = post.profiles || { fullname: 'Unknown', username: 'user', role_type: 'OC' };
         const avatarHtml = author.avatar_url
           ? `<img src="${author.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
           : author.fullname.charAt(0).toUpperCase();
+        const typeLabel = (post.post_type || 'blog').toUpperCase();
+        const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
 
         container.innerHTML += `
           <div class="card">
-            <div class="post-header" onclick="openProfile(${post.author_id})">
-              <div class="avatar">${avatarHtml}</div>
-              <div>
-                <strong>${author.fullname}</strong> <span class="badge">${author.role_type}</span>
-                <div style="font-size: 11px; color: var(--muted);">@${author.username} • Tap untuk lihat profil</div>
+            <div class="post-header">
+              <div class="post-author-area" onclick="openProfile(${post.author_id})">
+                <div class="avatar">${avatarHtml}</div>
+                <div>
+                  <strong>${author.fullname}</strong> <span class="badge">${author.role_type}</span>
+                  <div style="font-size: 11px; color: var(--muted);">@${author.username} • Tap untuk lihat profil</div>
+                </div>
               </div>
+              <span class="badge-muted">${typeLabel}</span>
             </div>
-            <p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${post.content}</p>
+            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${post.content}</p>` : ''}
+            ${mediaHtml}
             <div class="post-actions">
-              <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">❤️ ${post.likes_count}</span>
+              <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">Like (${post.likes_count})</span>
             </div>
           </div>
         `;
@@ -998,7 +1168,7 @@
           recipient_id: authorId,
           actor_id: currentUserId,
           type: 'like',
-          message: `❤️ @${myProfile.username} menyukai postingan upchar-mu.`
+          message: `@${myProfile.username} menyukai postingan upchar-mu.`
         }]);
       }
       loadPosts();
@@ -1017,9 +1187,9 @@
         recipient_id: viewingProfileId,
         actor_id: currentUserId,
         type: 'love',
-        message: `💌 @${myProfile.username} mengajakmu untuk ${reqType}! Cek tab Interaksi.`
+        message: `@${myProfile.username} mengajakmu untuk ${reqType}. Cek tab Interaksi.`
       }]);
-      notifyUser(`💌 Permintaan ${reqType} berhasil dikirim!`);
+      notifyUser(`Permintaan ${reqType} berhasil dikirim.`);
     }
 
     async function respondRelationship(reqId, senderId, reqType, accept) {
@@ -1031,11 +1201,11 @@
           recipient_id: senderId,
           actor_id: currentUserId,
           type: 'love_accept',
-          message: `🎉 @${myProfile.username} menerima ajakan ${reqType}-mu! Selamat!`
+          message: `@${myProfile.username} menerima ajakan ${reqType}-mu.`
         }]);
         const res = await db.from('profiles').select('*').eq('telegram_id', currentUserId).single();
         if (res.data) { myProfile = res.data; updateUI(); }
-        notifyUser(`🎉 Selamat! Status hubunganmu sekarang: ${reqType}!`);
+        notifyUser(`Selamat! Status hubunganmu sekarang: ${reqType}.`);
       } else {
         notifyUser("Permintaan ditolak.");
       }
@@ -1056,7 +1226,7 @@
           const sender = r.profiles || { fullname: 'Seseorang', username: 'user' };
           reqContainer.innerHTML += `
             <div class="card" style="border-color: #ec4899;">
-              <strong>💌 Ajakan ${r.req_type} dari ${sender.fullname} (@${sender.username})</strong>
+              <strong>Ajakan ${r.req_type} dari ${sender.fullname} (@${sender.username})</strong>
               <div style="display:flex; gap:8px; margin-top:8px;">
                 <button class="btn btn-sm btn-green" style="flex:1;" onclick="respondRelationship('${r.id}', ${r.sender_id}, '${r.req_type}', true)">Terima</button>
                 <button class="btn btn-sm btn-danger" style="flex:1;" onclick="respondRelationship('${r.id}', ${r.sender_id}, '${r.req_type}', false)">Tolak</button>
@@ -1089,6 +1259,228 @@
       });
     }
 
+    async function loadProfileSocialAndPosts(targetId) {
+      // 1. Friends
+      const friendsRes = await db
+        .from('friends')
+        .select('*')
+        .or(`user_id.eq.${targetId},friend_id.eq.${targetId}`);
+      const friendSet = new Set();
+      if (friendsRes.data) {
+        friendsRes.data.forEach(row => {
+          const otherId = Number(row.user_id) === Number(targetId) ? Number(row.friend_id) : Number(row.user_id);
+          if (otherId !== Number(targetId)) friendSet.add(otherId);
+        });
+      }
+      cachedFriendsIds = Array.from(friendSet);
+
+      // 2. Followers
+      const followersRes = await db
+        .from('follows')
+        .select('follower_id')
+        .eq('following_id', targetId);
+      cachedFollowersIds = followersRes.data ? followersRes.data.map(r => Number(r.follower_id)) : [];
+
+      // 3. Following
+      const followingRes = await db
+        .from('follows')
+        .select('following_id')
+        .eq('follower_id', targetId);
+      cachedFollowingIds = followingRes.data ? followingRes.data.map(r => Number(r.following_id)) : [];
+
+      document.getElementById('prof-friends-count').innerText = cachedFriendsIds.length;
+      document.getElementById('prof-followers-count').innerText = cachedFollowersIds.length;
+      document.getElementById('prof-following-count').innerText = cachedFollowingIds.length;
+
+      // Update Follow / Friend button states if viewing someone else
+      if (Number(targetId) !== Number(currentUserId)) {
+        const isFollowing = cachedFollowersIds.includes(Number(currentUserId));
+        const isFriend = cachedFriendsIds.includes(Number(currentUserId));
+        const btnFollow = document.getElementById('btn-follow-toggle');
+        const btnFriend = document.getElementById('btn-friend-toggle');
+
+        btnFollow.innerText = isFollowing ? 'Following' : 'Follow';
+        btnFollow.className = isFollowing ? 'btn btn-sm btn-outline' : 'btn btn-sm';
+
+        btnFriend.innerText = isFriend ? 'Teman' : 'Add Friend';
+        btnFriend.className = isFriend ? 'btn btn-sm btn-green' : 'btn btn-sm btn-secondary';
+      }
+
+      // 4. Posts & Archive
+      const postsRes = await db
+        .from('posts')
+        .select('*')
+        .eq('author_id', targetId)
+        .order('created_at', { ascending: false });
+      cachedProfilePosts = postsRes.data || [];
+      const activeCount = cachedProfilePosts.filter(p => !p.is_archived).length;
+      document.getElementById('prof-post-count-btn').innerText = `${activeCount} Post`;
+    }
+
+    async function toggleFollowUser() {
+      const targetId = Number(viewingProfileId);
+      if (targetId === Number(currentUserId)) return;
+
+      const isFollowing = cachedFollowersIds.includes(Number(currentUserId));
+      if (isFollowing) {
+        await db.from('follows').delete().eq('follower_id', currentUserId).eq('following_id', targetId);
+      } else {
+        const { error } = await db.from('follows').insert([{ follower_id: currentUserId, following_id: targetId }]);
+        if (error) return notifyUser("Gagal follow: " + error.message);
+        await db.from('notifications').insert([{
+          recipient_id: targetId,
+          actor_id: currentUserId,
+          type: 'follow',
+          message: `@${myProfile.username} mulai mengikuti profilmu.`
+        }]);
+      }
+      await loadProfileSocialAndPosts(targetId);
+    }
+
+    async function toggleFriendUser() {
+      const targetId = Number(viewingProfileId);
+      if (targetId === Number(currentUserId)) return;
+
+      const isFriend = cachedFriendsIds.includes(Number(currentUserId));
+      if (isFriend) {
+        await db.from('friends').delete().or(`and(user_id.eq.${currentUserId},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${currentUserId})`);
+      } else {
+        const { error } = await db.from('friends').insert([{ user_id: currentUserId, friend_id: targetId, status: 'accepted' }]);
+        if (error) return notifyUser("Gagal menambah teman: " + error.message);
+        await db.from('notifications').insert([{
+          recipient_id: targetId,
+          actor_id: currentUserId,
+          type: 'friend',
+          message: `@${myProfile.username} menambahkanmu sebagai teman.`
+        }]);
+      }
+      await loadProfileSocialAndPosts(targetId);
+    }
+
+    async function openConnectionsPage(tabType) {
+      switchTab('connections');
+      await switchConnectionsTab(tabType);
+    }
+
+    async function switchConnectionsTab(tabType) {
+      document.querySelectorAll('#view-connections .pill-tab').forEach(t => t.classList.remove('active'));
+      const activeTabEl = document.getElementById('conn-tab-' + tabType);
+      if (activeTabEl) activeTabEl.classList.add('active');
+
+      const labelMap = { friends: 'Friends', followers: 'Followers', following: 'Following' };
+      const uname = viewingProfileData?.username || 'user';
+      document.getElementById('connections-header-title').innerText = `${labelMap[tabType]} (@${uname})`;
+
+      let ids = [];
+      if (tabType === 'friends') ids = cachedFriendsIds;
+      else if (tabType === 'followers') ids = cachedFollowersIds;
+      else if (tabType === 'following') ids = cachedFollowingIds;
+
+      const container = document.getElementById('connections-list-container');
+      if (!ids || ids.length === 0) {
+        container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); margin-top:20px;">Belum ada daftar ${labelMap[tabType].toLowerCase()}.</p>`;
+        return;
+      }
+
+      container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted);">Memuat daftar...</p>`;
+      const { data: profiles } = await db.from('profiles').select('telegram_id, username, fullname, role_type, avatar_url').in('telegram_id', ids);
+
+      if (!profiles || profiles.length === 0) {
+        container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted);">Data pengguna tidak ditemukan.</p>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      profiles.forEach(u => {
+        const avHtml = u.avatar_url
+          ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
+          : u.fullname.charAt(0).toUpperCase();
+        container.innerHTML += `
+          <div class="user-list-row" onclick="openProfile(${u.telegram_id})">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar">${avHtml}</div>
+              <div>
+                <strong style="font-size:13px;">${u.fullname}</strong> <span class="badge">${u.role_type}</span>
+                <div style="font-size:11px; color:var(--muted);">@${u.username}</div>
+              </div>
+            </div>
+            <span style="font-size:11px; color:var(--accent);">Buka Profil</span>
+          </div>
+        `;
+      });
+    }
+
+    function openProfilePostsPage(filterType) {
+      const isSelf = Number(viewingProfileId) === Number(currentUserId);
+      const archiveTab = document.getElementById('ppost-tab-archive');
+      archiveTab.style.display = isSelf ? 'inline-block' : 'none';
+
+      const uname = viewingProfileData?.username || 'user';
+      document.getElementById('prof-posts-header-title').innerText = `Postingan @${uname}`;
+
+      switchTab('profile-posts');
+      filterProfilePosts(filterType);
+    }
+
+    function filterProfilePosts(filterType) {
+      document.querySelectorAll('#view-profile-posts .pill-tab').forEach(t => t.classList.remove('active'));
+      const tabEl = document.getElementById('ppost-tab-' + filterType);
+      if (tabEl) tabEl.classList.add('active');
+
+      const isSelf = Number(viewingProfileId) === Number(currentUserId);
+      let filtered = [];
+
+      if (filterType === 'archive') {
+        filtered = cachedProfilePosts.filter(p => p.is_archived === true);
+      } else {
+        const activePosts = cachedProfilePosts.filter(p => !p.is_archived);
+        if (filterType === 'all') {
+          filtered = activePosts;
+        } else {
+          filtered = activePosts.filter(p => (p.post_type || 'blog') === filterType);
+        }
+      }
+
+      const container = document.getElementById('profile-posts-list-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); margin-top:20px;">Belum ada postingan di kategori ini.</p>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(post => {
+        const typeLabel = post.is_archived ? 'ARCHIVED' : (post.post_type || 'blog').toUpperCase();
+        const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
+        const archiveBtnHtml = isSelf
+          ? `<button class="btn btn-sm btn-secondary" onclick="toggleArchivePost('${post.id}', ${!post.is_archived})">${post.is_archived ? 'Pulihkan' : 'Arsipkan'}</button>`
+          : '';
+
+        container.innerHTML += `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="badge-muted">${typeLabel}</span>
+              <span style="font-size:11px; color:var(--muted);">${new Date(post.created_at).toLocaleDateString('id-ID')}</span>
+            </div>
+            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${post.content}</p>` : ''}
+            ${mediaHtml}
+            <div class="post-actions">
+              <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">Like (${post.likes_count})</span>
+              ${archiveBtnHtml}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function toggleArchivePost(postId, shouldArchive) {
+      const { error } = await db.from('posts').update({ is_archived: shouldArchive }).eq('id', postId);
+      if (error) return notifyUser("Gagal memperbarui arsip: " + error.message);
+
+      await loadProfileSocialAndPosts(viewingProfileId);
+      filterProfilePosts(shouldArchive ? 'all' : 'archive');
+      loadPosts();
+    }
+
     async function openProfile(targetId) {
       viewingProfileId = targetId;
       const isSelf = Number(targetId) === Number(currentUserId);
@@ -1103,9 +1495,11 @@
           recipient_id: targetId,
           actor_id: currentUserId,
           type: 'stalk',
-          message: `👀 @${myProfile.username} baru saja melirik / stalk profil karaktermu.`
+          message: `@${myProfile.username} baru saja melihat profil karaktermu.`
         }]);
       }
+
+      viewingProfileData = data;
 
       document.getElementById('profile-display-mode').style.display = 'block';
       document.getElementById('profile-edit-mode').style.display = 'none';
@@ -1127,7 +1521,7 @@
       document.getElementById('prof-nickname').innerText = `"${data.nickname || data.fullname}" (@${data.username})`;
       document.getElementById('prof-meta').innerText = `${data.pronouns} • ${data.age} Tahun • ${data.current_job || 'Pengangguran'}`;
       
-      let relText = `💍 Status: ${data.relationship_status || 'Single'}`;
+      let relText = `Status: ${data.relationship_status || 'Single'}`;
       if (data.partner_id) {
         const pRes = await db.from('profiles').select('username').eq('telegram_id', data.partner_id).maybeSingle();
         if (pRes.data) relText += ` dengan @${pRes.data.username}`;
@@ -1139,11 +1533,19 @@
       if (data.board_url) {
         boardBox.innerHTML = `<img src="${data.board_url}" alt="Board 4:3">`;
       } else {
-        boardBox.innerHTML = `<span style="font-size: 24px;">🗂️</span><span style="font-size: 12px; color: var(--muted); margin-top: 4px;">${isSelf ? 'Tap untuk upload Board Profile (Rasio 4:3)' : 'Belum ada Board Profile'}</span>`;
+        boardBox.innerHTML = `
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span style="font-size: 12px; color: var(--muted); margin-top: 6px;">${isSelf ? 'Tap untuk upload Board Profile (Rasio 4:3)' : 'Belum ada Board Profile'}</span>
+        `;
       }
 
       document.getElementById('prof-custom-decor').innerHTML = data.custom_decor || '';
       switchTab('profile');
+      await loadProfileSocialAndPosts(targetId);
     }
 
     function toggleEditProfile() {
@@ -1166,7 +1568,7 @@
 
     async function saveProfileChanges() {
       const ageVal = parseInt(document.getElementById('edit-age').value, 10);
-      if (isNaN(ageVal) || ageVal < 17) return notifyUser("⚠️ Umur karakter minimum adalah 17 tahun!");
+      if (isNaN(ageVal) || ageVal < 17) return notifyUser("Umur karakter minimum adalah 17 tahun!");
 
       await syncStatsToDB({
         fullname: document.getElementById('edit-fullname').value.trim() || 'Tanpa Nama',
@@ -1178,7 +1580,7 @@
       });
 
       openProfile(currentUserId);
-      notifyUser("Profil & Decor berhasil disimpan ke server!");
+      notifyUser("Profil & Decor berhasil disimpan ke server.");
     }
 
     function compressAndProcessImage(file, maxSize, callback) {
@@ -1242,15 +1644,19 @@
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tabName).classList.add('active');
 
+      const isProfileSection = (tabName === 'profile' || tabName === 'connections' || tabName === 'profile-posts');
+      document.getElementById('main-status-header').style.display = isProfileSection ? 'none' : 'block';
+      document.getElementById('global-event-banner').style.display = isProfileSection ? 'none' : 'flex';
+
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      const navEl = document.getElementById('nav-' + tabName);
+      const navTarget = isProfileSection ? 'profile' : tabName;
+      const navEl = document.getElementById('nav-' + navTarget);
       if (navEl) navEl.classList.add('active');
 
       if (tabName === 'notif') loadNotifications();
       if (tabName === 'feed') loadPosts();
     }
 
-    // JALANKAN APLIKASI
     initApp();
   </script>
 </body>
