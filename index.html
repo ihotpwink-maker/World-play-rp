@@ -23,14 +23,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; overflow-x: hidden; }
 
-    /* Loading & Onboarding Overlay */
     .overlay-screen {
       position: fixed; inset: 0; background: var(--bg); z-index: 100;
       padding: 24px 20px; overflow-y: auto; display: none;
     }
     .overlay-screen.active { display: block; }
 
-    /* Top Status Bar */
     .status-header {
       background: var(--card);
       padding: 10px 14px;
@@ -44,37 +42,33 @@
     .mini-pp { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; }
     .badge { background: var(--accent); padding: 2px 7px; border-radius: 12px; font-size: 10px; font-weight: bold; }
     
-    /* Grid 6 Vital Stats + Security */
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .stat-box { background: #151519; padding: 5px 6px; border-radius: 7px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Global Event Banner (4 Hari Real-Time) */
     .event-banner {
       background: linear-gradient(90deg, rgba(124,93,250,0.2), rgba(236,72,153,0.2));
       border-bottom: 1px solid rgba(124,93,250,0.4);
       padding: 7px 14px; font-size: 11px; display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Container & Views */
     .container { padding: 14px; }
     .view { display: none; animation: fadeIn 0.2s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Card Style */
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #2a2a32; }
     .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
     .avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: linear-gradient(45deg, #7c5dfa, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
     .post-actions { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
     .like-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 
-    /* Buttons & Inputs */
     .btn { background: var(--accent); color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; width: 100%; cursor: pointer; margin-top: 8px; font-size: 13px; }
     .btn:active { transform: scale(0.98); }
     .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; margin-top: 0; }
     .btn-pink { background: #ec4899; color: white; }
     .btn-green { background: #10b981; color: white; }
+    .btn-danger { background: #ef4444; color: white; }
 
     input, textarea, select {
       width: 100%; background: #141418; border: 1px solid #2e2e36; color: var(--text);
@@ -82,7 +76,6 @@
     }
     label { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    /* Sub-page Top Nav */
     .subpage-header {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #2a2a32;
@@ -90,12 +83,10 @@
     .back-btn { background: #26262e; color: var(--text); border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .job-status-pill { background: rgba(124, 93, 250, 0.15); border: 1px solid var(--accent); color: #c4b5fd; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
 
-    /* Sub-tabs inside City/Economy */
     .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
     .pill-tab { background: #1e1e24; border: 1px solid #2e2e36; color: var(--muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .pill-tab.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
 
-    /* Profile Page Styling */
     .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 10px 12px; position: relative; }
     .pp-glow-wrapper { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
     .pp-glow { position: absolute; inset: -6px; border-radius: 50%; background: var(--glow-color, #7c5dfa); filter: blur(18px); opacity: 0.75; z-index: 1; }
@@ -106,7 +97,6 @@
     .board-4-3 img { width: 100%; height: 100%; object-fit: cover; }
     .custom-decor-zone { margin-top: 12px; border-radius: 14px; overflow: hidden; }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
       background: var(--card); display: flex; justify-content: space-around;
@@ -119,14 +109,12 @@
 </head>
 <body>
 
-  <!-- LAYAR LOADING -->
   <div id="loading-screen" class="overlay-screen active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
     <div style="font-size: 32px; margin-bottom: 10px;">🌌</div>
     <h3>Memuat RP Verse...</h3>
-    <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Menghubungkan ke database karakter</p>
+    <p id="loading-status-text" style="font-size: 12px; color: var(--muted); margin-top: 4px;">Menghubungkan ke database karakter</p>
   </div>
 
-  <!-- LAYAR REGISTRASI KARAKTER BARU -->
   <div id="register-screen" class="overlay-screen">
     <h2 style="margin-bottom: 4px;">✨ Buat Karakter RP</h2>
     <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">ID Telegram kamu terdeteksi otomatis dan terkunci untuk akun ini.</p>
@@ -167,7 +155,6 @@
     </div>
   </div>
 
-  <!-- Header Status Karakter -->
   <div class="status-header">
     <div class="char-info">
       <div class="clickable-user" onclick="openProfile(currentUserId)">
@@ -183,7 +170,6 @@
       </div>
     </div>
 
-    <!-- 8 Indikator Vital -->
     <div class="stats-grid">
       <div class="stat-box" title="Uang Tunai"><span>💰</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
       <div class="stat-box" title="Saldo Bank"><span>🏦</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
@@ -196,14 +182,12 @@
     </div>
   </div>
 
-  <!-- Banner Event Global 4 Hari Real-Time -->
   <div class="event-banner" id="global-event-banner">
     <span id="global-event-text">🎉 Memuat Event Kota...</span>
     <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4h</span>
   </div>
 
   <div class="container">
-    <!-- TAB 1: TIMELINE UPCHAR -->
     <div id="view-feed" class="view active">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
         <h3>Timeline Upchar</h3>
@@ -220,7 +204,6 @@
       </div>
     </div>
 
-    <!-- TAB 2: KERJA, BANK, SAHAM & HUNIAN -->
     <div id="view-city" class="view">
       <div class="pill-tabs">
         <div class="pill-tab active" onclick="switchCitySub('work', this)">💼 Kerja & Gym</div>
@@ -229,7 +212,6 @@
         <div class="pill-tab" onclick="switchCitySub('shop', this)">🏥 Klinik & Hiburan</div>
       </div>
 
-      <!-- SUB 1: KERJA & LATIHAN KEKUATAN -->
       <div id="city-sub-work" class="city-sub">
         <div class="card" style="border-color: var(--accent);">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -261,7 +243,6 @@
         </div>
       </div>
 
-      <!-- SUB 2: BANK & INVESTASI SAHAM -->
       <div id="city-sub-bank" class="city-sub" style="display:none;">
         <div class="card">
           <h4>🏦 Bank Sentral RP Verse</h4>
@@ -300,7 +281,6 @@
         </div>
       </div>
 
-      <!-- SUB 3: HUNIAN & SISTEM KEAMANAN -->
       <div id="city-sub-home" class="city-sub" style="display:none;">
         <div class="card">
           <h4>🛡️ Status Hunian & Keamanan</h4>
@@ -338,7 +318,6 @@
         </div>
       </div>
 
-      <!-- SUB 4: MAKANAN, KESEHATAN & KEBAHAGIAAN -->
       <div id="city-sub-shop" class="city-sub" style="display:none;">
         <div class="card">
           <div style="display:flex; justify-content:space-between;">
@@ -369,7 +348,6 @@
       </div>
     </div>
 
-    <!-- SUB-PAGE: HALAMAN CARI KERJAAN -->
     <div id="view-jobs" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="switchTab('city')">← Kembali</button>
@@ -384,23 +362,19 @@
       <div id="job-listings-container"></div>
     </div>
 
-    <!-- TAB 3: NOTIFIKASI INTERAKSI & LAMARAN PACARAN/MARRIED -->
     <div id="view-notif" class="view">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
         <h3>Interaksi & Hubungan</h3>
         <button class="btn btn-sm btn-outline" onclick="loadNotifications()">🔄 Refresh</button>
       </div>
 
-      <!-- Permintaan Pacaran / Married Masuk -->
       <div id="relationship-requests-container"></div>
 
-      <!-- Notifikasi Stalk, Like, dll -->
       <div id="notif-list-container">
         <p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada notifikasi interaksi.</p>
       </div>
     </div>
 
-    <!-- PAGE: PROFIL KARAKTER (SENDIRI & ORANG LAIN) -->
     <div id="view-profile" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="switchTab('feed')">← Kembali</button>
@@ -423,7 +397,6 @@
           <div style="font-size: 12px; color: var(--muted); margin-top: 6px;" id="prof-meta">Pronouns • 17 Tahun • Pengangguran</div>
           <div style="font-size: 12px; color: #f472b6; font-weight: bold; margin-top: 4px;" id="prof-relationship">💍 Status: Single</div>
 
-          <!-- Tombol Ajak Pacaran / Married (Muncul saat melihat profil orang lain) -->
           <div id="other-player-actions" style="display:none; gap:8px; margin-top:12px; width:100%; max-width:300px;">
             <button class="btn btn-sm btn-pink" style="flex:1;" onclick="sendRelationshipRequest('Pacaran')">💕 Tembak Pacaran</button>
             <button class="btn btn-sm" style="flex:1;" onclick="sendRelationshipRequest('Married')">💍 Lamar Married</button>
@@ -450,7 +423,6 @@
         <div id="prof-custom-decor" class="custom-decor-zone"></div>
       </div>
 
-      <!-- Mode Edit Profil & Custom HTML/CSS Decor -->
       <div id="profile-edit-mode" style="display:none;">
         <div class="card">
           <h4 style="margin-bottom: 10px;">Identitas & Biografi Karakter</h4>
@@ -483,7 +455,6 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-item active" id="nav-feed" onclick="switchTab('feed')">
       <span class="nav-icon">🏠</span>Feed RP
@@ -504,11 +475,21 @@
     const SUPABASE_KEY = 'sb_publishable_THjppo-Bwlnr-dYBgC0CZg_7SOydwtl';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    const tgUser = tg.initDataUnsafe?.user;
+    function notifyUser(msg) {
+      if (tg && tg.initData) {
+        tg.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user;
     const currentUserId = tgUser?.id || 88291044;
     let myProfile = null;
     let viewingProfileId = currentUserId;
@@ -525,7 +506,6 @@
       { id: 'archivist', title: '📚 Penjaga Arsip Kota', energy: 12, reward: 26, desc: 'Merapikan catatan lore dan dokumen lama.' }
     ];
 
-    // ================= EVENT MINGGUAN (SIKLUS 4 HARI REAL-TIME) =================
     function getGlobal4DayEvent() {
       const fourDaysMs = 4 * 24 * 60 * 60 * 1000;
       const cycleIndex = Math.floor(Date.now() / fourDaysMs);
@@ -540,13 +520,11 @@
       return { ...events[cycleIndex % events.length], hoursLeft };
     }
 
-    // ================= RUMUS KEAMANAN RUMAH =================
     function calculateSecurity(profile) {
       const type = profile.house_type || 'homeless';
       if (type === 'komplek_elit') return 68;
       if (type === 'perumahan') return 40;
       if (type === 'kost') return 26;
-      // Homeless: 0% kecuali kekuatan >= 10 jadi 2%
       return (profile.strength >= 10) ? 2 : 0;
     }
 
@@ -557,10 +535,9 @@
       return 'Homeless';
     }
 
-    // ================= FLUKTUASI HARGA SAHAM REAL-TIME =================
     function startStockTicker() {
       setInterval(() => {
-        const change = Math.floor(Math.random() * 17) - 8; // -8 sampai +8
+        const change = Math.floor(Math.random() * 17) - 8;
         currentStockPrice = Math.max(15, Math.min(250, currentStockPrice + change));
         const priceEl = document.getElementById('stock-price-display');
         const trendEl = document.getElementById('stock-trend-badge');
@@ -577,28 +554,36 @@
       }, 6000);
     }
 
-    // ================= STARTUP & LOGIN OTOMATIS =================
     async function initApp() {
-      const { data } = await db
-        .from('profiles')
-        .select('*')
-        .eq('telegram_id', currentUserId)
-        .maybeSingle();
+      try {
+        const { data, error } = await db
+          .from('profiles')
+          .select('*')
+          .eq('telegram_id', currentUserId)
+          .maybeSingle();
 
-      document.getElementById('loading-screen').style.display = 'none';
+        if (error) {
+          document.getElementById('loading-status-text').innerText = "Error DB: " + error.message;
+          return;
+        }
 
-      if (!data) {
-        document.getElementById('reg-tg-id').value = currentUserId;
-        if (tgUser?.username) document.getElementById('reg-username').value = tgUser.username;
-        if (tgUser?.first_name) document.getElementById('reg-fullname').value = tgUser.first_name;
-        document.getElementById('register-screen').classList.add('active');
-      } else {
-        myProfile = data;
-        await checkDailyPenaltiesAndRobbery();
-        updateUI();
-        loadPosts();
-        loadNotifications();
-        startStockTicker();
+        document.getElementById('loading-screen').style.display = 'none';
+
+        if (!data) {
+          document.getElementById('reg-tg-id').value = currentUserId;
+          if (tgUser?.username) document.getElementById('reg-username').value = tgUser.username;
+          if (tgUser?.first_name) document.getElementById('reg-fullname').value = tgUser.first_name;
+          document.getElementById('register-screen').classList.add('active');
+        } else {
+          myProfile = data;
+          await checkDailyPenaltiesAndRobbery();
+          updateUI();
+          loadPosts();
+          loadNotifications();
+          startStockTicker();
+        }
+      } catch (err) {
+        document.getElementById('loading-status-text').innerText = "Gagal memuat: " + err.message;
       }
     }
 
@@ -610,8 +595,8 @@
       const age = parseInt(document.getElementById('reg-age').value, 10);
       const pronouns = document.getElementById('reg-pronouns').value.trim() || 'They/Them';
 
-      if (!username || !fullname) return tg.showAlert("Username dan Nama wajib diisi!");
-      if (isNaN(age) || age < 17) return tg.showAlert("Umur karakter minimum adalah 17 tahun!");
+      if (!username || !fullname) return notifyUser("Username dan Nama wajib diisi!");
+      if (isNaN(age) || age < 17) return notifyUser("Umur karakter minimum adalah 17 tahun!");
 
       const btn = document.getElementById('btn-submit-register');
       btn.disabled = true; btn.innerText = "Menyimpan...";
@@ -626,7 +611,7 @@
       const { data, error } = await db.from('profiles').insert([newChar]).select().single();
       btn.disabled = false; btn.innerText = "🚀 Mulai Kehidupan RP";
 
-      if (error) return tg.showAlert("Gagal daftar: " + error.message);
+      if (error) return notifyUser("Gagal daftar: " + error.message);
 
       myProfile = data;
       document.getElementById('register-screen').classList.remove('active');
@@ -637,37 +622,33 @@
     }
 
     async function checkDailyPenaltiesAndRobbery() {
-      const lastCheck = new Date(myProfile.last_sanity_check).getTime();
+      const lastCheck = new Date(myProfile.last_sanity_check || Date.now()).getTime();
       const daysPassed = Math.floor((Date.now() - lastCheck) / (1000 * 60 * 60 * 24));
       if (daysPassed >= 1) {
         let updates = { last_sanity_check: new Date().toISOString() };
-        // Penalti Homeless -5 Sanity per hari
         if ((myProfile.house_type || 'homeless') === 'homeless') {
           updates.sanity = Math.max(0, myProfile.sanity - (daysPassed * 5));
         }
-        // Cek Event Perampokan 4 Hari jika punya uang tunai di dompet
         const ev = getGlobal4DayEvent();
         const sec = calculateSecurity(myProfile);
         if (ev.id === 'robbery' && myProfile.money > 20) {
-          const chanceRobbed = Math.max(5, 80 - sec); // Makin tinggi keamanan, makin kecil peluang kemalingan
+          const chanceRobbed = Math.max(5, 80 - sec);
           if (Math.random() * 100 < chanceRobbed) {
             const stolen = Math.floor(myProfile.money * 0.3);
             updates.money = myProfile.money - stolen;
-            tg.showAlert(`🚨 Rumahmu dibobol perampok saat Event Perampokan! Kehilangan ${stolen} Poin tunai (Keamanan ${sec}%). Simpan uang di Bank!`);
+            notifyUser(`🚨 Rumahmu dibobol perampok saat Event Perampokan! Kehilangan ${stolen} Poin tunai (Keamanan ${sec}%). Simpan uang di Bank!`);
           }
         }
         await syncStatsToDB(updates);
       }
     }
 
-    // ================= UPDATE TAMPILAN UI =================
     function updateUI() {
       if (!myProfile) return;
       const ev = getGlobal4DayEvent();
       document.getElementById('global-event-text').innerText = ev.label;
       document.getElementById('global-event-timer').innerText = `Sisa ${ev.hoursLeft}j`;
 
-      // Update label harga diskon jika event diskon aktif
       document.querySelectorAll('.price-tag').forEach(el => {
         const base = Number(el.dataset.base);
         el.innerText = Math.round(base * ev.discountMult);
@@ -686,12 +667,10 @@
       document.getElementById('strength-val').innerText = myProfile.strength ?? 5;
       document.getElementById('love-short-val').innerText = myProfile.relationship_status || 'Single';
 
-      // Bank & Saham Sub-tab
       document.getElementById('bank-tab-cash').innerText = myProfile.money;
       document.getElementById('bank-tab-saved').innerText = myProfile.bank_balance || 0;
       document.getElementById('stock-owned-display').innerText = `${myProfile.stock_shares || 0} Lembar`;
 
-      // Hunian & Keamanan
       const houseName = formatHouseName(myProfile.house_type);
       const secVal = calculateSecurity(myProfile);
       const hLabel = document.getElementById('housing-label');
@@ -730,3 +709,519 @@
         .from('profiles')
         .update(updates)
         .eq('telegram_id', currentUserId)
+        .select()
+        .single();
+      if (!error && data) {
+        myProfile = data;
+        updateUI();
+      }
+    }
+
+    function switchCitySub(subName, el) {
+      document.querySelectorAll('.city-sub').forEach(s => s.style.display = 'none');
+      document.getElementById('city-sub-' + subName).style.display = 'block';
+      document.querySelectorAll('.pill-tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    // ================= LOWONGAN KERJA PERSONAL (RESET 2 HARI) =================
+    function getPersonalizedJobs() {
+      const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
+      const periodIndex = Math.floor(Date.now() / twoDaysMs);
+      const nextResetMs = (periodIndex + 1) * twoDaysMs;
+      const hoursLeft = Math.max(1, Math.round((nextResetMs - Date.now()) / (1000 * 60 * 60)));
+
+      document.getElementById('job-reset-timer').innerText = `Khusus ID ${currentUserId} • Berganti dalam ${hoursLeft} jam lagi`;
+
+      let seed = Number(currentUserId) + periodIndex * 9973;
+      const seededRandom = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+
+      let pool = [...ALL_JOBS];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(seededRandom() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 4);
+    }
+
+    function openJobSearchPage() {
+      const container = document.getElementById('job-listings-container');
+      const jobs = getPersonalizedJobs();
+      container.innerHTML = '';
+
+      jobs.forEach(job => {
+        const isCurrent = myProfile.current_job === job.title;
+        container.innerHTML += `
+          <div class="card" style="${isCurrent ? 'border-color: #10b981;' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${job.title}</strong>
+              <span style="color: var(--money); font-weight:bold;">+${job.reward} Poin</span>
+            </div>
+            <p style="font-size: 12px; color: var(--muted); margin: 6px 0;">${job.desc}</p>
+            <div style="font-size: 11px; color: var(--energy); margin-bottom: 6px;">⚡ Biaya Tenaga: -${job.energy} Energy / shift</div>
+            <button class="btn ${isCurrent ? 'btn-outline' : ''}" onclick="selectJob('${job.id}')">
+              ${isCurrent ? '✅ Sedang Bekerja di Sini' : 'Ambil Pekerjaan Ini'}
+            </button>
+          </div>
+        `;
+      });
+
+      switchTab('jobs');
+    }
+
+    async function selectJob(jobId) {
+      const chosen = ALL_JOBS.find(j => j.id === jobId);
+      if (!chosen) return;
+      await syncStatsToDB({ current_job: chosen.title });
+      openJobSearchPage();
+      notifyUser(`Kamu sekarang bekerja sebagai ${chosen.title}!`);
+    }
+
+    // ================= KERJA SHIFT + 5% RANDOM EVENT =================
+    async function doActiveShift() {
+      const jobObj = ALL_JOBS.find(j => j.title === myProfile.current_job);
+      if (!jobObj) return;
+      if (myProfile.energy < jobObj.energy) {
+        return notifyUser("Energy tidak cukup! Makan ramen dulu.");
+      }
+
+      const ev = getGlobal4DayEvent();
+      let earned = Math.round(jobObj.reward * ev.salaryMult);
+      let newHealth = myProfile.health ?? 100;
+      let newHappy = Math.min(100, (myProfile.happiness ?? 80) + (ev.id === 'celebration' ? 5 : 0));
+      let eventMsg = "";
+
+      // Peluang 5% Event Kejadian Kerja
+      if (Math.random() < 0.05) {
+        const workEvents = [
+          { msg: "🍀 EVENT KERJA (5%): Kamu menemukan dompet jatuh milik bangsawan! Bonus +50 Poin!", money: 50, health: 0, happy: 10 },
+          { msg: "🤕 EVENT KERJA (5%): Terpeleset saat shift! Kesehatan -10% tapi bos memberi santunan +20 Poin.", money: 20, health: -10, happy: -5 },
+          { msg: "🌟 EVENT KERJA (5%): Kinerjamu dipuji pelanggan VIP! Kebahagiaan +15% & Tip +35 Poin!", money: 35, health: 0, happy: 15 }
+        ];
+        const picked = workEvents[Math.floor(Math.random() * workEvents.length)];
+        earned += picked.money;
+        newHealth = Math.max(0, Math.min(100, newHealth + picked.health));
+        newHappy = Math.max(0, Math.min(100, newHappy + picked.happy));
+        eventMsg = "\n\n" + picked.msg;
+      }
+
+      await syncStatsToDB({
+        energy: myProfile.energy - jobObj.energy,
+        money: myProfile.money + earned,
+        health: newHealth,
+        happiness: newHappy
+      });
+      notifyUser(`Selesai shift ${jobObj.title}! Kamu mendapat +${earned} Poin.${eventMsg}`);
+    }
+
+    async function trainStrength() {
+      if (myProfile.money < 15) return notifyUser("Poin tidak cukup (butuh 15 Poin).");
+      if (myProfile.energy < 15) return notifyUser("Energy tidak cukup (butuh 15% Energy).");
+      const newStr = (myProfile.strength ?? 5) + 2;
+      await syncStatsToDB({
+        money: myProfile.money - 15,
+        energy: myProfile.energy - 15,
+        strength: newStr
+      });
+      notifyUser(`💪 Latihan selesai! Kekuatan sekarang: ${newStr} poin.`);
+    }
+
+    // ================= BANK & SAHAM =================
+    async function bankTransaction(type) {
+      const amount = parseInt(document.getElementById('bank-amount-input').value, 10);
+      if (isNaN(amount) || amount <= 0) return notifyUser("Masukkan jumlah poin yang valid!");
+      document.getElementById('bank-amount-input').value = '';
+
+      if (type === 'deposit') {
+        if (myProfile.money < amount) return notifyUser("Uang tunai di dompet tidak cukup!");
+        await syncStatsToDB({
+          money: myProfile.money - amount,
+          bank_balance: (myProfile.bank_balance || 0) + amount
+        });
+        notifyUser(`📥 Berhasil setor ${amount} Poin ke Bank.`);
+      } else {
+        if ((myProfile.bank_balance || 0) < amount) return notifyUser("Saldo Bank tidak cukup!");
+        await syncStatsToDB({
+          money: myProfile.money + amount,
+          bank_balance: (myProfile.bank_balance || 0) - amount
+        });
+        notifyUser(`📤 Berhasil tarik ${amount} Poin ke dompet.`);
+      }
+    }
+
+    async function tradeStock(action) {
+      const shares = myProfile.stock_shares || 0;
+      if (action === 'buy') {
+        if (myProfile.money < currentStockPrice) return notifyUser(`Poin tidak cukup! Harga saham saat ini ${currentStockPrice} Poin.`);
+        await syncStatsToDB({
+          money: myProfile.money - currentStockPrice,
+          stock_shares: shares + 1
+        });
+        notifyUser(`📈 Berhasil membeli 1 lembar saham RPX Corp seharga ${currentStockPrice} Poin!`);
+      } else {
+        if (shares <= 0) return notifyUser("Kamu tidak memiliki lembar saham untuk dijual.");
+        await syncStatsToDB({
+          money: myProfile.money + currentStockPrice,
+          stock_shares: shares - 1
+        });
+        notifyUser(`💰 Berhasil menjual 1 lembar saham seharga ${currentStockPrice} Poin!`);
+      }
+    }
+
+    // ================= HUNIAN & KONSUMSI =================
+    async function buyHousing(houseType, baseCost) {
+      if (myProfile.house_type === houseType) return notifyUser("Kamu sudah tinggal di hunian ini!");
+      const ev = getGlobal4DayEvent();
+      const finalCost = Math.round(baseCost * ev.discountMult);
+      if (myProfile.money < finalCost) return notifyUser(`Poin belum cukup (butuh ${finalCost} Poin).`);
+
+      let updates = {
+        money: myProfile.money - finalCost,
+        house_type: houseType,
+        has_house: true
+      };
+      if (houseType === 'komplek_elit') {
+        updates.happiness = Math.min(100, (myProfile.happiness ?? 80) + 10);
+      }
+      await syncStatsToDB(updates);
+      notifyUser(`🏠 Selamat! Kamu sekarang tinggal di ${formatHouseName(houseType)} (Keamanan ${calculateSecurity(myProfile)}%).`);
+    }
+
+    async function consumeItem(baseCost, effects) {
+      const ev = getGlobal4DayEvent();
+      const finalCost = Math.round(baseCost * ev.discountMult);
+      if (myProfile.money < finalCost) return notifyUser(`Poin tidak cukup (butuh ${finalCost} Poin).`);
+
+      let updates = { money: myProfile.money - finalCost };
+      if (effects.energy) updates.energy = Math.min(100, myProfile.energy + effects.energy);
+      if (effects.health) updates.health = Math.min(100, (myProfile.health ?? 100) + effects.health);
+      if (effects.happiness) updates.happiness = Math.min(100, (myProfile.happiness ?? 80) + effects.happiness);
+      if (effects.sanity) updates.sanity = Math.min(100, myProfile.sanity + effects.sanity);
+
+      await syncStatsToDB(updates);
+      notifyUser("✅ Berhasil digunakan!");
+    }
+
+    // ================= FEED UPCHAR =================
+    async function createPost() {
+      const content = document.getElementById('new-post-content').value.trim();
+      if (!content) return;
+      document.getElementById('new-post-content').value = '';
+
+      const { error } = await db.from('posts').insert([{
+        author_id: currentUserId,
+        content: content
+      }]);
+
+      if (!error) loadPosts();
+    }
+
+    async function loadPosts() {
+      const container = document.getElementById('feed-posts-container');
+      const { data, error } = await db
+        .from('posts')
+        .select('*, profiles(telegram_id, username, fullname, role_type, avatar_url)')
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (error || !data || data.length === 0) {
+        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada postingan upchar. Jadilah yang pertama!</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      data.forEach(post => {
+        const author = post.profiles || { fullname: 'Unknown', username: 'user', role_type: 'OC' };
+        const avatarHtml = author.avatar_url
+          ? `<img src="${author.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
+          : author.fullname.charAt(0).toUpperCase();
+
+        container.innerHTML += `
+          <div class="card">
+            <div class="post-header" onclick="openProfile(${post.author_id})">
+              <div class="avatar">${avatarHtml}</div>
+              <div>
+                <strong>${author.fullname}</strong> <span class="badge">${author.role_type}</span>
+                <div style="font-size: 11px; color: var(--muted);">@${author.username} • Tap untuk lihat profil</div>
+              </div>
+            </div>
+            <p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${post.content}</p>
+            <div class="post-actions">
+              <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">❤️ ${post.likes_count}</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function likePost(postId, currentLikes, authorId) {
+      await db.from('posts').update({ likes_count: currentLikes + 1 }).eq('id', postId);
+      if (authorId !== currentUserId) {
+        await db.from('notifications').insert([{
+          recipient_id: authorId,
+          actor_id: currentUserId,
+          type: 'like',
+          message: `❤️ @${myProfile.username} menyukai postingan upchar-mu.`
+        }]);
+      }
+      loadPosts();
+    }
+
+    // ================= HUBUNGAN (PACARAN / MARRIED) & NOTIFIKASI =================
+    async function sendRelationshipRequest(reqType) {
+      if (Number(viewingProfileId) === Number(currentUserId)) return;
+      const { error } = await db.from('relationship_requests').insert([{
+        sender_id: currentUserId,
+        receiver_id: viewingProfileId,
+        req_type: reqType
+      }]);
+      if (error) return notifyUser("Gagal mengirim permintaan: " + error.message);
+
+      await db.from('notifications').insert([{
+        recipient_id: viewingProfileId,
+        actor_id: currentUserId,
+        type: 'love',
+        message: `💌 @${myProfile.username} mengajakmu untuk ${reqType}! Cek tab Interaksi.`
+      }]);
+      notifyUser(`💌 Permintaan ${reqType} berhasil dikirim!`);
+    }
+
+    async function respondRelationship(reqId, senderId, reqType, accept) {
+      await db.from('relationship_requests').update({ status: accept ? 'accepted' : 'rejected' }).eq('id', reqId);
+      if (accept) {
+        await db.from('profiles').update({ relationship_status: reqType, partner_id: senderId }).eq('telegram_id', currentUserId);
+        await db.from('profiles').update({ relationship_status: reqType, partner_id: currentUserId }).eq('telegram_id', senderId);
+        await db.from('notifications').insert([{
+          recipient_id: senderId,
+          actor_id: currentUserId,
+          type: 'love_accept',
+          message: `🎉 @${myProfile.username} menerima ajakan ${reqType}-mu! Selamat!`
+        }]);
+        const res = await db.from('profiles').select('*').eq('telegram_id', currentUserId).single();
+        if (res.data) { myProfile = res.data; updateUI(); }
+        notifyUser(`🎉 Selamat! Status hubunganmu sekarang: ${reqType}!`);
+      } else {
+        notifyUser("Permintaan ditolak.");
+      }
+      loadNotifications();
+    }
+
+    async function loadNotifications() {
+      // 1. Cek permintaan Pacaran/Married masuk
+      const reqContainer = document.getElementById('relationship-requests-container');
+      const { data: reqs } = await db
+        .from('relationship_requests')
+        .select('*, profiles!relationship_requests_sender_id_fkey(username, fullname)')
+        .eq('receiver_id', currentUserId)
+        .eq('status', 'pending');
+
+      reqContainer.innerHTML = '';
+      if (reqs && reqs.length > 0) {
+        reqs.forEach(r => {
+          const sender = r.profiles || { fullname: 'Seseorang', username: 'user' };
+          reqContainer.innerHTML += `
+            <div class="card" style="border-color: #ec4899;">
+              <strong>💌 Ajakan ${r.req_type} dari ${sender.fullname} (@${sender.username})</strong>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button class="btn btn-sm btn-green" style="flex:1;" onclick="respondRelationship('${r.id}', ${r.sender_id}, '${r.req_type}', true)">Terima</button>
+                <button class="btn btn-sm btn-danger" style="flex:1;" onclick="respondRelationship('${r.id}', ${r.sender_id}, '${r.req_type}', false)">Tolak</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // 2. Cek notifikasi umum (Stalk, Like, dll)
+      const container = document.getElementById('notif-list-container');
+      const { data } = await db
+        .from('notifications')
+        .select('*')
+        .eq('recipient_id', currentUserId)
+        .order('created_at', { ascending: false })
+        .limit(25);
+
+      if (!data || data.length === 0) {
+        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada notifikasi interaksi.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      data.forEach(n => {
+        container.innerHTML += `
+          <div class="card" style="font-size: 13px; cursor: pointer;" onclick="openProfile(${n.actor_id})">
+            ${n.message} <span style="color:var(--accent); font-size:11px;">(Lihat Profil)</span>
+          </div>
+        `;
+      });
+    }
+
+    // ================= PROFIL & DECOR =================
+    async function openProfile(targetId) {
+      viewingProfileId = targetId;
+      const isSelf = Number(targetId) === Number(currentUserId);
+      let data = myProfile;
+
+      if (!isSelf) {
+        const res = await db.from('profiles').select('*').eq('telegram_id', targetId).single();
+        if (!res.data) return;
+        data = res.data;
+
+        await db.from('notifications').insert([{
+          recipient_id: targetId,
+          actor_id: currentUserId,
+          type: 'stalk',
+          message: `👀 @${myProfile.username} baru saja melirik / stalk profil karaktermu.`
+        }]);
+      }
+
+      document.getElementById('profile-display-mode').style.display = 'block';
+      document.getElementById('profile-edit-mode').style.display = 'none';
+
+      document.getElementById('btn-toggle-edit-profile').style.display = isSelf ? 'inline-block' : 'none';
+      document.getElementById('upload-pp-hint').style.display = isSelf ? 'block' : 'none';
+      document.getElementById('upload-board-hint').style.display = isSelf ? 'inline' : 'none';
+      document.getElementById('other-player-actions').style.display = isSelf ? 'none' : 'flex';
+
+      const avatarBox = document.getElementById('prof-avatar-box');
+      if (data.avatar_url) {
+        avatarBox.innerHTML = `<img src="${data.avatar_url}" alt="PP">`;
+      } else {
+        avatarBox.innerHTML = `<span>${data.fullname.charAt(0).toUpperCase()}</span>`;
+      }
+      document.getElementById('prof-glow').style.setProperty('--glow-color', data.glow_color || '#7c5dfa');
+
+      document.getElementById('prof-fullname').innerText = data.fullname;
+      document.getElementById('prof-nickname').innerText = `"${data.nickname || data.fullname}" (@${data.username})`;
+      document.getElementById('prof-meta').innerText = `${data.pronouns} • ${data.age} Tahun • ${data.current_job || 'Pengangguran'}`;
+      
+      let relText = `💍 Status: ${data.relationship_status || 'Single'}`;
+      if (data.partner_id) {
+        const pRes = await db.from('profiles').select('username').eq('telegram_id', data.partner_id).maybeSingle();
+        if (pRes.data) relText += ` dengan @${pRes.data.username}`;
+      }
+      document.getElementById('prof-relationship').innerText = relText;
+      document.getElementById('prof-lore').innerText = data.lore || '-';
+
+      const boardBox = document.getElementById('prof-board-box');
+      if (data.board_url) {
+        boardBox.innerHTML = `<img src="${data.board_url}" alt="Board 4:3">`;
+      } else {
+        boardBox.innerHTML = `<span style="font-size: 24px;">🗂️</span><span style="font-size: 12px; color: var(--muted); margin-top: 4px;">${isSelf ? 'Tap untuk upload Board Profile (Rasio 4:3)' : 'Belum ada Board Profile'}</span>`;
+      }
+
+      document.getElementById('prof-custom-decor').innerHTML = data.custom_decor || '';
+      switchTab('profile');
+    }
+
+    function toggleEditProfile() {
+      const editMode = document.getElementById('profile-edit-mode');
+      const dispMode = document.getElementById('profile-display-mode');
+      if (editMode.style.display === 'none') {
+        document.getElementById('edit-fullname').value = myProfile.fullname;
+        document.getElementById('edit-nickname').value = myProfile.nickname || '';
+        document.getElementById('edit-pronouns').value = myProfile.pronouns || 'They/Them';
+        document.getElementById('edit-age').value = Math.max(17, myProfile.age);
+        document.getElementById('edit-lore').value = myProfile.lore || '';
+        document.getElementById('edit-decor-code').value = myProfile.custom_decor || '';
+        dispMode.style.display = 'none';
+        editMode.style.display = 'block';
+      } else {
+        dispMode.style.display = 'block';
+        editMode.style.display = 'none';
+      }
+    }
+
+    async function saveProfileChanges() {
+      const ageVal = parseInt(document.getElementById('edit-age').value, 10);
+      if (isNaN(ageVal) || ageVal < 17) return notifyUser("⚠️ Umur karakter minimum adalah 17 tahun!");
+
+      await syncStatsToDB({
+        fullname: document.getElementById('edit-fullname').value.trim() || 'Tanpa Nama',
+        nickname: document.getElementById('edit-nickname').value.trim() || 'Character',
+        pronouns: document.getElementById('edit-pronouns').value.trim() || 'They/Them',
+        age: ageVal,
+        lore: document.getElementById('edit-lore').value.trim() || '-',
+        custom_decor: document.getElementById('edit-decor-code').value
+      });
+
+      openProfile(currentUserId);
+      notifyUser("Profil & Decor berhasil disimpan ke server!");
+    }
+
+    function compressAndProcessImage(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+          }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const data = ctx.getImageData(0, 0, w, h).data;
+          let r = 0, g = 0, b = 0, count = 0;
+          for (let i = 0; i < data.length; i += 16) {
+            r += data[i]; g += data[i+1]; b += data[i+2]; count++;
+          }
+          const avgColor = `rgb(${Math.round(r/count)}, ${Math.round(g/count)}, ${Math.round(b/count)})`;
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          callback(dataUrl, avgColor);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerAvatarUpload() {
+      if (Number(viewingProfileId) !== Number(currentUserId)) return;
+      document.getElementById('input-avatar-file').click();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressAndProcessImage(file, 300, async (dataUrl, avgColor) => {
+        await syncStatsToDB({ avatar_url: dataUrl, glow_color: avgColor });
+        openProfile(currentUserId);
+      });
+    }
+
+    function triggerBoardUpload() {
+      if (Number(viewingProfileId) !== Number(currentUserId)) return;
+      document.getElementById('input-board-file').click();
+    }
+
+    function handleBoardUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressAndProcessImage(file, 640, async (dataUrl) => {
+        await syncStatsToDB({ board_url: dataUrl });
+        openProfile(currentUserId);
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tabName).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const navEl = document.getElementById('nav-' + tabName);
+      if (navEl) navEl.classList.add('active');
+
+      if (tabName === 'notif') loadNotifications();
+      if (tabName === 'feed') loadPosts();
+    }
+
+    // JALANKAN APLIKASI
+    initApp();
+  </script>
+</body>
+</html>
