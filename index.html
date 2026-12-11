@@ -21,13 +21,25 @@
       --strength: #f97316;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; overflow-x: hidden; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
 
     .overlay-screen {
       position: fixed; inset: 0; background: var(--bg); z-index: 100;
       padding: 24px 20px; overflow-y: auto; display: none;
     }
     .overlay-screen.active { display: block; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 90;
+      display: none; align-items: flex-end; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-sheet {
+      background: var(--card); border: 1px solid #2e2e36; border-radius: 18px;
+      width: 100%; max-width: 480px; padding: 18px; margin-bottom: 10px;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .loader-ring {
       width: 34px; height: 34px; border: 3px solid #2e2e36;
@@ -98,10 +110,122 @@
     .pill-tab { background: #1e1e24; border: 1px solid #2e2e36; color: var(--muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .pill-tab.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
 
+    /* Story Glowing Ring Effect */
+    .story-ring-active {
+      padding: 2.5px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #7c5dfa, #ec4899);
+      box-shadow: 0 0 14px rgba(124, 93, 250, 0.85), 0 0 6px rgba(56, 189, 248, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .story-ring-inactive {
+      padding: 2.5px;
+      border-radius: 50%;
+      background: #2e2e36;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Roomchat Story Strip */
+    .story-strip {
+      display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 12px;
+      margin-bottom: 10px; border-bottom: 1px solid #2a2a32;
+    }
+    .story-strip::-webkit-scrollbar { display: none; }
+    .story-node {
+      display: flex; flex-direction: column; align-items: center; width: 64px; flex-shrink: 0; cursor: pointer;
+    }
+    .story-node-avatar {
+      width: 54px; height: 54px; border-radius: 50%; background: #1e1e24;
+      border: 2px solid var(--bg); overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 16px; color: var(--text); position: relative;
+    }
+    .story-node-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .story-node-label {
+      font-size: 11px; color: var(--muted); margin-top: 5px; max-width: 64px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+    }
+    .story-add-badge {
+      position: absolute; bottom: 0; right: 0; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--accent); color: #fff;
+      font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--bg);
+    }
+
+    /* Personal Chat List & Room */
+    .chat-list-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; background: var(--card); border: 1px solid #2a2a32;
+      border-radius: 14px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .chat-list-row:active { border-color: var(--accent); }
+    .chat-messages-box {
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 56vh; max-height: 62vh; overflow-y: auto;
+      padding: 10px 4px; margin-bottom: 10px;
+    }
+    .msg-bubble {
+      max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .msg-sent {
+      align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg-recv {
+      align-self: flex-start; background: #222229; color: var(--text); border: 1px solid #2e2e36; border-bottom-left-radius: 4px;
+    }
+    .msg-time {
+      display: block; font-size: 9px; opacity: 0.7; margin-top: 4px; text-align: right;
+    }
+    .chat-input-bar {
+      display: flex; gap: 8px; align-items: center; background: var(--card);
+      padding: 8px; border-radius: 14px; border: 1px solid #2e2e36;
+    }
+    .chat-input-bar input {
+      margin: 0; flex: 1; border: none; background: #141418;
+    }
+
+    /* Floating Action Button (+) */
+    .fab-post-btn {
+      position: fixed;
+      bottom: 74px;
+      right: 18px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(124, 93, 250, 0.55);
+      cursor: pointer;
+      z-index: 30;
+      transition: transform 0.15s;
+    }
+    .fab-post-btn:active { transform: scale(0.93); }
+
+    /* Profile Hero */
     .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 10px 16px; position: relative; }
-    .pp-glow-wrapper { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .pp-glow-wrapper { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
     .pp-glow { position: absolute; inset: -6px; border-radius: 50%; background: var(--glow-color, #7c5dfa); filter: blur(18px); opacity: 0.75; z-index: 1; }
+    .pp-glow-wrapper.has-story .pp-glow {
+      inset: -8px;
+      background: linear-gradient(135deg, #38bdf8, #7c5dfa, #ec4899);
+      filter: blur(14px);
+      opacity: 1;
+    }
     .pp-circle { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; position: relative; z-index: 2; border: 2px solid rgba(255,255,255,0.25); background: #25252d; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; cursor: pointer; overflow: hidden; }
+    .pp-glow-wrapper.has-story .pp-circle {
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.8);
+    }
     .pp-circle img { width: 100%; height: 100%; object-fit: cover; }
 
     .social-counters {
@@ -191,6 +315,50 @@
     </div>
   </div>
 
+  <div id="post-composer-modal" class="modal-backdrop" onclick="if(event.target===this) closePostModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:15px;">Buat Postingan Baru</strong>
+        <button type="button" class="back-btn" onclick="closePostModal()">Tutup</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <select id="new-post-type" style="margin:0; width:auto; flex:1;" onchange="togglePostMediaInput()">
+          <option value="blog">Blog (Text)</option>
+          <option value="media">Media</option>
+          <option value="story">Story (24 Jam)</option>
+        </select>
+        <button type="button" id="btn-pick-post-media" class="btn btn-sm btn-secondary" style="display:none;" onclick="document.getElementById('input-post-media-file').click()">Pilih Gambar</button>
+      </div>
+      <input type="file" id="input-post-media-file" accept="image/*" style="display:none;" onchange="handlePostMediaSelect(event)">
+      <div id="post-media-preview-label" style="display:none; font-size:11px; color:var(--accent); margin-bottom:6px;"></div>
+
+      <textarea id="new-post-content" rows="3" placeholder="Tulis updates, cerita blog, atau caption story hari ini..."></textarea>
+      <button class="btn" onclick="createPost()">Posting Sekarang</button>
+    </div>
+  </div>
+
+  <div id="story-viewer-modal" class="overlay-screen" style="z-index: 110; background: #0b0b0d;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:10px;" id="story-viewer-author" onclick="closeStoryViewerAndOpenProfile()">
+        <div class="avatar" id="story-viewer-avatar">?</div>
+        <div>
+          <strong id="story-viewer-name" style="font-size:14px;">Nama</strong>
+          <div id="story-viewer-time" style="font-size:11px; color:var(--muted);">Baru saja</div>
+        </div>
+      </div>
+      <button class="back-btn" onclick="closeStoryViewer()">Tutup</button>
+    </div>
+
+    <div id="story-viewer-body" class="card" style="min-height: 60vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn btn-secondary" id="btn-story-prev" onclick="stepStory(-1)">Sebelumnya</button>
+      <button class="btn" id="btn-story-next" onclick="stepStory(1)">Berikutnya</button>
+    </div>
+  </div>
+
   <div class="status-header" id="main-status-header">
     <div class="char-info">
       <div class="clickable-user" onclick="openProfile(currentUserId)">
@@ -225,29 +393,62 @@
 
   <div class="container">
     <div id="view-feed" class="view active">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
-        <h3>Timeline Upchar</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+        <h3>Updates</h3>
         <button class="btn btn-sm btn-outline" onclick="loadPosts()">Refresh</button>
       </div>
 
-      <div class="card">
-        <div style="display:flex; gap:8px; margin-bottom:6px;">
-          <select id="new-post-type" style="margin:0; width:auto; flex:1;" onchange="togglePostMediaInput()">
-            <option value="blog">Blog (Text)</option>
-            <option value="media">Media</option>
-            <option value="story">Story</option>
-          </select>
-          <button type="button" id="btn-pick-post-media" class="btn btn-sm btn-secondary" style="display:none;" onclick="document.getElementById('input-post-media-file').click()">Pilih Gambar</button>
-        </div>
-        <input type="file" id="input-post-media-file" accept="image/*" style="display:none;" onchange="handlePostMediaSelect(event)">
-        <div id="post-media-preview-label" style="display:none; font-size:11px; color:var(--accent); margin-bottom:6px;"></div>
-
-        <textarea id="new-post-content" rows="2" placeholder="Tulis status upchar, blog, atau ajakan plot RP hari ini..."></textarea>
-        <button class="btn btn-sm" style="width:100%;" onclick="createPost()">Posting Upchar</button>
+      <div id="feed-posts-container">
+        <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat updates...</p>
       </div>
 
-      <div id="feed-posts-container">
-        <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat postingan...</p>
+      <button class="fab-post-btn" onclick="openPostModal('blog')" title="Buat Postingan">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="view-chat" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+        <h3>Roomchat</h3>
+        <button class="btn btn-sm btn-outline" onclick="loadRoomchat()">Refresh</button>
+      </div>
+
+      <div style="font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px;">Story Teman & Mutual</div>
+      <div class="story-strip" id="roomchat-story-strip"></div>
+
+      <div style="font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 8px;">Personal Chat</div>
+      <div id="roomchat-contacts-container">
+        <p style="text-align:center; font-size:12px; color:var(--muted); margin-top:20px;">Memuat daftar teman & mutual...</p>
+      </div>
+    </div>
+
+    <div id="view-chat-room" class="view">
+      <div class="subpage-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="back-btn" onclick="leaveChatRoom()">Kembali</button>
+          <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="openProfile(activeChatPartnerId)">
+            <div id="chat-room-avatar-ring" class="story-ring-inactive">
+              <div class="mini-pp" id="chat-room-avatar">?</div>
+            </div>
+            <div>
+              <strong id="chat-room-name" style="font-size:13px;">Nama</strong>
+              <div id="chat-room-username" style="font-size:10px; color:var(--muted);">@username</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="loadChatMessages()">Segarkan</button>
+      </div>
+
+      <div class="chat-messages-box" id="chat-messages-box">
+        <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat percakapan...</p>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chat-message-input" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+        <button class="btn btn-sm" onclick="sendChatMessage()">Kirim</button>
       </div>
     </div>
 
@@ -431,14 +632,15 @@
 
       <div id="profile-display-mode">
         <div class="profile-hero">
-          <div class="pp-glow-wrapper">
+          <div class="pp-glow-wrapper" id="prof-pp-wrapper">
             <div class="pp-glow" id="prof-glow"></div>
-            <div class="pp-circle" id="prof-avatar-box" onclick="triggerAvatarUpload()">
+            <div class="pp-circle" id="prof-avatar-box" onclick="handleProfileAvatarClick()">
               <span>?</span>
             </div>
           </div>
           <input type="file" id="input-avatar-file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
           <div id="upload-pp-hint" style="font-size: 10px; color: var(--muted); margin-bottom: 6px;">Tap foto untuk ganti PP (cahaya otomatis menyesuaikan tone)</div>
+          <button type="button" id="btn-view-prof-story" class="btn btn-sm btn-outline" style="display:none; margin-bottom:8px;" onclick="openStoryViewer(viewingProfileId)">Lihat Story Aktif</button>
 
           <h2 id="prof-fullname" style="font-size: 20px;">Nama Karakter</h2>
           <div style="font-size: 13px; color: var(--accent); font-weight: 600;" id="prof-nickname">"Nickname" (@username)</div>
@@ -450,6 +652,7 @@
               <button class="btn btn-sm" id="btn-follow-toggle" style="flex:1;" onclick="toggleFollowUser()">Follow</button>
               <button class="btn btn-sm btn-secondary" id="btn-friend-toggle" style="flex:1;" onclick="toggleFriendUser()">Add Friend</button>
             </div>
+            <button class="btn btn-sm btn-secondary" id="btn-direct-chat" style="display:none; width:100%;" onclick="openChatWithCurrentProfile()">Kirim Pesan</button>
             <div id="love-request-buttons" style="display:none; gap:8px;">
               <button class="btn btn-sm btn-pink" style="flex:1;" onclick="sendRelationshipRequest('Pacaran')">Tembak Pacaran</button>
               <button class="btn btn-sm btn-outline" style="flex:1;" onclick="sendRelationshipRequest('Married')">Lamar Married</button>
@@ -570,12 +773,17 @@
     <div class="nav-item active" id="nav-feed" onclick="switchTab('feed')">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-      </span>Feed RP
+      </span>Updates
     </div>
     <div class="nav-item" id="nav-city" onclick="switchTab('city')">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="18"></line><line x1="15" y1="22" x2="15" y2="18"></line><line x1="9" y1="6" x2="9" y2="6.01"></line><line x1="15" y1="6" x2="15" y2="6.01"></line><line x1="9" y1="10" x2="9" y2="10.01"></line><line x1="15" y1="10" x2="15" y2="10.01"></line><line x1="9" y1="14" x2="9" y2="14.01"></line><line x1="15" y1="14" x2="15" y2="14.01"></line></svg>
-      </span>Kota & Ekonomi
+      </span>Kota
+    </div>
+    <div class="nav-item" id="nav-chat" onclick="switchTab('chat')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </span>Chat
     </div>
     <div class="nav-item" id="nav-notif" onclick="switchTab('notif')">
       <span class="nav-icon">
@@ -621,8 +829,19 @@
     let cachedProfilePosts = [];
     let selectedPostMediaDataUrl = null;
 
-    // Status relasi pertemanan antara currentUserId dan viewingProfileId:
-    // 'none' | 'outgoing_pending' | 'incoming_pending' | 'accepted'
+    // Active Stories Map: { [authorId]: Array<StoryPost> }
+    let activeStoriesMap = {};
+    let storyProfilesMap = {};
+    let viewerStoriesList = [];
+    let viewerStoryIndex = 0;
+    let viewerAuthorId = null;
+
+    // Chat Room State
+    let activeChatPartnerId = null;
+    let activeChatPartnerData = null;
+    let chatPollingTimer = null;
+
+    // Status relasi pertemanan antara currentUserId dan viewingProfileId
     let friendRelationState = 'none';
     let friendRelationRecordId = null;
 
@@ -664,6 +883,11 @@
       if (type === 'perumahan') return 'Perumahan Biasa';
       if (type === 'kost') return 'Kamar Kost';
       return 'Homeless';
+    }
+
+    function hasActiveStory(userId) {
+      const list = activeStoriesMap[Number(userId)];
+      return Array.isArray(list) && list.length > 0;
     }
 
     function startStockTicker() {
@@ -729,6 +953,7 @@
           viewingProfileId = currentUserId;
           await checkDailyPenaltiesAndRobbery();
           updateUI();
+          await refreshActiveStories();
           loadPosts();
           loadNotifications();
           startStockTicker();
@@ -765,6 +990,7 @@
         btn.disabled = false; btn.innerText = "Mulai Kehidupan RP";
         document.getElementById('register-screen').classList.remove('active');
         updateUI();
+        await refreshActiveStories();
         loadPosts();
         loadNotifications();
         startStockTicker();
@@ -786,6 +1012,7 @@
       myProfile = data;
       document.getElementById('register-screen').classList.remove('active');
       updateUI();
+      await refreshActiveStories();
       loadPosts();
       loadNotifications();
       startStockTicker();
@@ -1070,6 +1297,22 @@
       notifyUser("Berhasil digunakan.");
     }
 
+    // ==========================================
+    // POST COMPOSER MODAL (+ BUTTON) & STORIES
+    // ==========================================
+    function openPostModal(defaultType = 'blog') {
+      document.getElementById('new-post-type').value = defaultType;
+      document.getElementById('new-post-content').value = '';
+      selectedPostMediaDataUrl = null;
+      document.getElementById('post-media-preview-label').style.display = 'none';
+      togglePostMediaInput();
+      document.getElementById('post-composer-modal').classList.add('active');
+    }
+
+    function closePostModal() {
+      document.getElementById('post-composer-modal').classList.remove('active');
+    }
+
     function togglePostMediaInput() {
       const pType = document.getElementById('new-post-type').value;
       const btnPick = document.getElementById('btn-pick-post-media');
@@ -1097,14 +1340,10 @@
     async function createPost() {
       const content = document.getElementById('new-post-content').value.trim();
       const postType = document.getElementById('new-post-type').value;
-      if (!content && !selectedPostMediaDataUrl) return;
+      if (!content && !selectedPostMediaDataUrl) return notifyUser("Tulis teks atau pilih gambar terlebih dahulu.");
 
-      document.getElementById('new-post-content').value = '';
       const mediaPayload = selectedPostMediaDataUrl;
-      selectedPostMediaDataUrl = null;
-      document.getElementById('post-media-preview-label').style.display = 'none';
-      document.getElementById('new-post-type').value = 'blog';
-      togglePostMediaInput();
+      closePostModal();
 
       const { error } = await db.from('posts').insert([{
         author_id: currentUserId,
@@ -1117,7 +1356,99 @@
       if (error) {
         return notifyUser("Gagal posting: " + error.message);
       }
+
+      await refreshActiveStories();
       loadPosts();
+      if (document.getElementById('view-chat').classList.contains('active')) {
+        loadRoomchat();
+      }
+      if (document.getElementById('view-profile').classList.contains('active') && Number(viewingProfileId) === Number(currentUserId)) {
+        openProfile(currentUserId);
+      }
+    }
+
+    async function refreshActiveStories() {
+      const cutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data } = await db
+        .from('posts')
+        .select('*, profiles(telegram_id, username, fullname, role_type, avatar_url)')
+        .eq('post_type', 'story')
+        .eq('is_archived', false)
+        .gte('created_at', cutoffIso)
+        .order('created_at', { ascending: true });
+
+      activeStoriesMap = {};
+      storyProfilesMap = {};
+      if (data) {
+        data.forEach(s => {
+          const aid = Number(s.author_id);
+          if (!activeStoriesMap[aid]) activeStoriesMap[aid] = [];
+          activeStoriesMap[aid].push(s);
+          if (s.profiles) storyProfilesMap[aid] = s.profiles;
+        });
+      }
+    }
+
+    function openStoryViewer(authorId) {
+      const aid = Number(authorId);
+      const stories = activeStoriesMap[aid];
+      if (!stories || stories.length === 0) return;
+
+      viewerAuthorId = aid;
+      viewerStoriesList = stories;
+      viewerStoryIndex = 0;
+      renderCurrentStorySlide();
+      document.getElementById('story-viewer-modal').classList.add('active');
+    }
+
+    function renderCurrentStorySlide() {
+      const story = viewerStoriesList[viewerStoryIndex];
+      if (!story) return closeStoryViewer();
+
+      const author = storyProfilesMap[viewerAuthorId] || (viewerAuthorId === Number(currentUserId) ? myProfile : { fullname: 'Karakter', username: 'user' });
+      document.getElementById('story-viewer-name').innerText = `${author.fullname} (${viewerStoryIndex + 1}/${viewerStoriesList.length})`;
+      document.getElementById('story-viewer-time').innerText = new Date(story.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      const avBox = document.getElementById('story-viewer-avatar');
+      if (author.avatar_url) {
+        avBox.innerHTML = `<img src="${author.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`;
+      } else {
+        avBox.innerText = (author.fullname || '?').charAt(0).toUpperCase();
+      }
+
+      const body = document.getElementById('story-viewer-body');
+      let html = '';
+      if (story.media_url) {
+        html += `<img src="${story.media_url}" style="width:100%; max-height:46vh; object-fit:contain; border-radius:12px; margin-bottom:12px;">`;
+      }
+      if (story.content) {
+        html += `<p style="font-size:15px; line-height:1.5; white-space:pre-line;">${story.content}</p>`;
+      }
+      body.innerHTML = html;
+
+      document.getElementById('btn-story-prev').style.visibility = viewerStoryIndex > 0 ? 'visible' : 'hidden';
+      document.getElementById('btn-story-next').innerText = (viewerStoryIndex < viewerStoriesList.length - 1) ? 'Berikutnya' : 'Selesai';
+    }
+
+    function stepStory(delta) {
+      const nextIdx = viewerStoryIndex + delta;
+      if (nextIdx < 0) return;
+      if (nextIdx >= viewerStoriesList.length) {
+        closeStoryViewer();
+        return;
+      }
+      viewerStoryIndex = nextIdx;
+      renderCurrentStorySlide();
+    }
+
+    function closeStoryViewer() {
+      document.getElementById('story-viewer-modal').classList.remove('active');
+    }
+
+    function closeStoryViewerAndOpenProfile() {
+      const target = viewerAuthorId;
+      closeStoryViewer();
+      if (target) openProfile(target);
     }
 
     async function loadPosts() {
@@ -1129,13 +1460,13 @@
         .limit(40);
 
       if (error || !data) {
-        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada postingan upchar.</p>';
+        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada updates.</p>';
         return;
       }
 
       const visiblePosts = data.filter(p => !p.is_archived);
       if (visiblePosts.length === 0) {
-        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada postingan upchar. Jadilah yang pertama.</p>';
+        container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada updates. Tekan tanda + di kanan bawah untuk membuat postingan.</p>';
         return;
       }
 
@@ -1147,12 +1478,15 @@
           : author.fullname.charAt(0).toUpperCase();
         const typeLabel = (post.post_type || 'blog').toUpperCase();
         const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
+        const ringClass = hasActiveStory(post.author_id) ? 'story-ring-active' : '';
 
         container.innerHTML += `
           <div class="card">
             <div class="post-header">
               <div class="post-author-area" onclick="openProfile(${post.author_id})">
-                <div class="avatar">${avatarHtml}</div>
+                <div class="${ringClass}">
+                  <div class="avatar">${avatarHtml}</div>
+                </div>
                 <div>
                   <strong>${author.fullname}</strong> <span class="badge">${author.role_type}</span>
                   <div style="font-size: 11px; color: var(--muted);">@${author.username} • Tap untuk lihat profil</div>
@@ -1177,12 +1511,270 @@
           recipient_id: authorId,
           actor_id: currentUserId,
           type: 'like',
-          message: `@${myProfile.username} menyukai postingan upchar-mu.`
+          message: `@${myProfile.username} menyukai postinganmu.`
         }]);
       }
       loadPosts();
     }
 
+    // ==========================================
+    // ROOMCHAT (STORIES + MUTUAL/FRIEND CHAT)
+    // ==========================================
+    async function getFriendsAndMutualsList() {
+      // 1. Accepted Friends
+      const friendsRes = await db
+        .from('friends')
+        .select('*')
+        .eq('status', 'accepted')
+        .or(`user_id.eq.${currentUserId},friend_id.eq.${currentUserId}`);
+
+      const friendIds = new Set();
+      if (friendsRes.data) {
+        friendsRes.data.forEach(row => {
+          const other = Number(row.user_id) === Number(currentUserId) ? Number(row.friend_id) : Number(row.user_id);
+          if (other !== Number(currentUserId)) friendIds.add(other);
+        });
+      }
+
+      // 2. Mutual Followers (saling follow)
+      const [followingRes, followersRes] = await Promise.all([
+        db.from('follows').select('following_id').eq('follower_id', currentUserId),
+        db.from('follows').select('follower_id').eq('following_id', currentUserId)
+      ]);
+      const followingSet = new Set((followingRes.data || []).map(r => Number(r.following_id)));
+      const mutualIds = new Set();
+      (followersRes.data || []).forEach(r => {
+        const fid = Number(r.follower_id);
+        if (followingSet.has(fid) && fid !== Number(currentUserId)) {
+          mutualIds.add(fid);
+        }
+      });
+
+      const allContactIds = Array.from(new Set([...friendIds, ...mutualIds]));
+      if (allContactIds.length === 0) return [];
+
+      const { data: profiles } = await db
+        .from('profiles')
+        .select('telegram_id, username, fullname, role_type, avatar_url')
+        .in('telegram_id', allContactIds);
+
+      return (profiles || []).map(p => {
+        const pid = Number(p.telegram_id);
+        return {
+          ...p,
+          relationBadge: friendIds.has(pid) ? 'Friend' : 'Mutual'
+        };
+      });
+    }
+
+    async function loadRoomchat() {
+      await refreshActiveStories();
+      const contacts = await getFriendsAndMutualsList();
+
+      // Render Story Strip (Top of Roomchat)
+      const strip = document.getElementById('roomchat-story-strip');
+      const myAvatarHtml = myProfile.avatar_url
+        ? `<img src="${myProfile.avatar_url}">`
+        : myProfile.fullname.charAt(0).toUpperCase();
+      const iHaveStory = hasActiveStory(currentUserId);
+
+      let stripHtml = `
+        <div class="story-node" onclick="${iHaveStory ? `openStoryViewer(${currentUserId})` : `openPostModal('story')`}">
+          <div class="${iHaveStory ? 'story-ring-active' : 'story-ring-inactive'}">
+            <div class="story-node-avatar">
+              ${myAvatarHtml}
+              <div class="story-add-badge" onclick="event.stopPropagation(); openPostModal('story');">+</div>
+            </div>
+          </div>
+          <div class="story-node-label">${iHaveStory ? 'Story Kamu' : 'Up Story'}</div>
+        </div>
+      `;
+
+      // Tampilkan teman/mutual yang punya story aktif (pinggiran menyala)
+      contacts.forEach(c => {
+        const cid = Number(c.telegram_id);
+        if (hasActiveStory(cid)) {
+          const avHtml = c.avatar_url
+            ? `<img src="${c.avatar_url}">`
+            : c.fullname.charAt(0).toUpperCase();
+          stripHtml += `
+            <div class="story-node" onclick="openStoryViewer(${cid})">
+              <div class="story-ring-active">
+                <div class="story-node-avatar">${avHtml}</div>
+              </div>
+              <div class="story-node-label" style="color:#fff;">${c.fullname.split(' ')[0]}</div>
+            </div>
+          `;
+        }
+      });
+      strip.innerHTML = stripHtml;
+
+      // Render Personal Chat List (Bottom of Roomchat)
+      const listContainer = document.getElementById('roomchat-contacts-container');
+      if (contacts.length === 0) {
+        listContainer.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); margin-top:20px;">Belum ada teman atau mutual untuk diajak chat. Tambahkan teman atau saling follow terlebih dahulu.</p>`;
+        return;
+      }
+
+      // Ambil pesan terakhir untuk preview
+      const { data: recentMsgs } = await db
+        .from('messages')
+        .select('*')
+        .or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      const lastMsgMap = {};
+      if (recentMsgs) {
+        recentMsgs.forEach(m => {
+          const otherId = Number(m.sender_id) === Number(currentUserId) ? Number(m.receiver_id) : Number(m.sender_id);
+          if (!lastMsgMap[otherId]) lastMsgMap[otherId] = m;
+        });
+      }
+
+      listContainer.innerHTML = '';
+      contacts.forEach(c => {
+        const cid = Number(c.telegram_id);
+        const avHtml = c.avatar_url
+          ? `<img src="${c.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
+          : c.fullname.charAt(0).toUpperCase();
+        const ringClass = hasActiveStory(cid) ? 'story-ring-active' : 'story-ring-inactive';
+        const lastMsg = lastMsgMap[cid];
+        const previewText = lastMsg
+          ? `${Number(lastMsg.sender_id) === Number(currentUserId) ? 'Kamu: ' : ''}${lastMsg.content}`
+          : 'Tap untuk mulai chat personal';
+
+        listContainer.innerHTML += `
+          <div class="chat-list-row" onclick="openChatRoom(${cid})">
+            <div style="display:flex; align-items:center; gap:11px; overflow:hidden; flex:1;">
+              <div class="${ringClass}" onclick="event.stopPropagation(); ${hasActiveStory(cid) ? `openStoryViewer(${cid})` : `openChatRoom(${cid})`}">
+                <div class="avatar" style="border:2px solid var(--bg);">${avHtml}</div>
+              </div>
+              <div style="overflow:hidden; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <strong style="font-size:13px; white-space:nowrap;">${c.fullname}</strong>
+                  <span class="badge-muted">${c.relationBadge}</span>
+                </div>
+                <div style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;">
+                  ${previewText}
+                </div>
+              </div>
+            </div>
+            <span style="font-size:11px; color:var(--accent); margin-left:8px;">Chat</span>
+          </div>
+        `;
+      });
+    }
+
+    async function openChatRoom(partnerId) {
+      activeChatPartnerId = Number(partnerId);
+      const { data: partner } = await db
+        .from('profiles')
+        .select('telegram_id, username, fullname, avatar_url')
+        .eq('telegram_id', activeChatPartnerId)
+        .single();
+
+      if (!partner) return notifyUser("Karakter tidak ditemukan.");
+      activeChatPartnerData = partner;
+
+      document.getElementById('chat-room-name').innerText = partner.fullname;
+      document.getElementById('chat-room-username').innerText = `@${partner.username}`;
+
+      const avBox = document.getElementById('chat-room-avatar');
+      if (partner.avatar_url) {
+        avBox.innerHTML = `<img src="${partner.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`;
+      } else {
+        avBox.innerText = partner.fullname.charAt(0).toUpperCase();
+      }
+      document.getElementById('chat-room-avatar-ring').className = hasActiveStory(activeChatPartnerId) ? 'story-ring-active' : 'story-ring-inactive';
+
+      switchTab('chat-room');
+      await loadChatMessages(true);
+
+      if (chatPollingTimer) clearInterval(chatPollingTimer);
+      chatPollingTimer = setInterval(() => {
+        if (document.getElementById('view-chat-room').classList.contains('active')) {
+          loadChatMessages(false);
+        }
+      }, 3000);
+    }
+
+    function leaveChatRoom() {
+      if (chatPollingTimer) {
+        clearInterval(chatPollingTimer);
+        chatPollingTimer = null;
+      }
+      activeChatPartnerId = null;
+      switchTab('chat');
+    }
+
+    async function loadChatMessages(scrollToBottom = false) {
+      if (!activeChatPartnerId) return;
+      const box = document.getElementById('chat-messages-box');
+
+      const { data, error } = await db
+        .from('messages')
+        .select('*')
+        .or(`and(sender_id.eq.${currentUserId},receiver_id.eq.${activeChatPartnerId}),and(sender_id.eq.${activeChatPartnerId},receiver_id.eq.${currentUserId})`)
+        .order('created_at', { ascending: true })
+        .limit(80);
+
+      if (error) {
+        box.innerHTML = `<p style="text-align:center; font-size:12px; color:#ef4444;">Gagal memuat pesan: ${error.message}</p>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); margin-top:30px;">Belum ada pesan. Mulai obrolan RP sekarang.</p>`;
+        return;
+      }
+
+      const wasAtBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
+      box.innerHTML = '';
+      data.forEach(m => {
+        const isMine = Number(m.sender_id) === Number(currentUserId);
+        const timeStr = new Date(m.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        box.innerHTML += `
+          <div class="msg-bubble ${isMine ? 'msg-sent' : 'msg-recv'}">
+            ${m.content}
+            <span class="msg-time">${timeStr}</span>
+          </div>
+        `;
+      });
+
+      if (scrollToBottom || wasAtBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    async function sendChatMessage() {
+      if (!activeChatPartnerId) return;
+      const input = document.getElementById('chat-message-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      const { error } = await db.from('messages').insert([{
+        sender_id: currentUserId,
+        receiver_id: activeChatPartnerId,
+        content: text
+      }]);
+
+      if (error) {
+        return notifyUser("Gagal mengirim pesan: " + error.message);
+      }
+      await loadChatMessages(true);
+    }
+
+    function openChatWithCurrentProfile() {
+      if (viewingProfileId && Number(viewingProfileId) !== Number(currentUserId)) {
+        openChatRoom(viewingProfileId);
+      }
+    }
+
+    // ==========================================
+    // RELATIONSHIPS, FRIENDS & NOTIFICATIONS
+    // ==========================================
     async function sendRelationshipRequest(reqType) {
       if (Number(viewingProfileId) === Number(currentUserId)) return;
       if (friendRelationState !== 'accepted') {
@@ -1245,7 +1837,6 @@
     }
 
     async function loadNotifications() {
-      // 1. Permintaan Pertemanan Masuk (pending)
       const friendReqContainer = document.getElementById('friend-requests-container');
       const { data: fReqs } = await db
         .from('friends')
@@ -1280,7 +1871,6 @@
         });
       }
 
-      // 2. Permintaan Pacaran / Married Masuk (pending)
       const reqContainer = document.getElementById('relationship-requests-container');
       const { data: reqs } = await db
         .from('relationship_requests')
@@ -1304,7 +1894,6 @@
         });
       }
 
-      // 3. Log Interaksi Lainnya
       const container = document.getElementById('notif-list-container');
       const { data } = await db
         .from('notifications')
@@ -1328,8 +1917,10 @@
       });
     }
 
+    // ==========================================
+    // PROFILE, SOCIAL COUNTERS & POSTS FILTER
+    // ==========================================
     async function loadProfileSocialAndPosts(targetId) {
-      // 1. Friends (hanya yang statusnya 'accepted' yang dihitung sebagai teman)
       const friendsRes = await db
         .from('friends')
         .select('*')
@@ -1349,7 +1940,6 @@
             friendSet.add(otherId);
           }
 
-          // Cek relasi spesifik antara currentUserId dengan targetId
           if (Number(targetId) !== Number(currentUserId)) {
             const involvesBoth = (uId === Number(currentUserId) && fId === Number(targetId)) ||
                                  (uId === Number(targetId) && fId === Number(currentUserId));
@@ -1366,14 +1956,12 @@
       }
       cachedFriendsIds = Array.from(friendSet);
 
-      // 2. Followers
       const followersRes = await db
         .from('follows')
         .select('follower_id')
         .eq('following_id', targetId);
       cachedFollowersIds = followersRes.data ? followersRes.data.map(r => Number(r.follower_id)) : [];
 
-      // 3. Following
       const followingRes = await db
         .from('follows')
         .select('following_id')
@@ -1384,16 +1972,19 @@
       document.getElementById('prof-followers-count').innerText = cachedFollowersIds.length;
       document.getElementById('prof-following-count').innerText = cachedFollowingIds.length;
 
-      // Update tombol interaksi jika melihat profil orang lain
       if (Number(targetId) !== Number(currentUserId)) {
         const isFollowing = cachedFollowersIds.includes(Number(currentUserId));
+        const isMutual = isFollowing && cachedFollowingIds.includes(Number(currentUserId));
         const btnFollow = document.getElementById('btn-follow-toggle');
         const btnFriend = document.getElementById('btn-friend-toggle');
+        const btnDirectChat = document.getElementById('btn-direct-chat');
         const loveBtns = document.getElementById('love-request-buttons');
         const loveHint = document.getElementById('love-locked-hint');
 
         btnFollow.innerText = isFollowing ? 'Following' : 'Follow';
         btnFollow.className = isFollowing ? 'btn btn-sm btn-outline' : 'btn btn-sm';
+
+        btnDirectChat.style.display = (friendRelationState === 'accepted' || isMutual) ? 'block' : 'none';
 
         if (friendRelationState === 'accepted') {
           btnFriend.innerText = 'Teman';
@@ -1421,7 +2012,6 @@
         }
       }
 
-      // 4. Posts & Archive
       const postsRes = await db
         .from('posts')
         .select('*')
@@ -1457,7 +2047,6 @@
       if (targetId === Number(currentUserId)) return;
 
       if (friendRelationState === 'none') {
-        // Kirim permintaan pertemanan (pending)
         const { error } = await db.from('friends').insert([{
           user_id: currentUserId,
           friend_id: targetId,
@@ -1473,13 +2062,11 @@
         }]);
         notifyUser("Permintaan pertemanan terkirim. Menunggu ACC pihak lawan.");
       } else if (friendRelationState === 'outgoing_pending') {
-        // Batalkan permintaan yang dikirim
         if (friendRelationRecordId) {
           await db.from('friends').delete().eq('id', friendRelationRecordId);
         }
         notifyUser("Permintaan pertemanan dibatalkan.");
       } else if (friendRelationState === 'incoming_pending') {
-        // ACC permintaan teman yang masuk
         if (friendRelationRecordId) {
           await db.from('friends').update({ status: 'accepted' }).eq('id', friendRelationRecordId);
           await db.from('notifications').insert([{
@@ -1491,7 +2078,6 @@
           notifyUser("Permintaan pertemanan diterima. Sekarang kalian berteman.");
         }
       } else if (friendRelationState === 'accepted') {
-        // Hapus pertemanan
         if (friendRelationRecordId) {
           await db.from('friends').delete().eq('id', friendRelationRecordId);
         }
@@ -1620,15 +2206,22 @@
       const { error } = await db.from('posts').update({ is_archived: shouldArchive }).eq('id', postId);
       if (error) return notifyUser("Gagal memperbarui arsip: " + error.message);
 
+      await refreshActiveStories();
       await loadProfileSocialAndPosts(viewingProfileId);
       filterProfilePosts(shouldArchive ? 'all' : 'archive');
       loadPosts();
     }
 
     async function openProfile(targetId) {
+      if (chatPollingTimer) {
+        clearInterval(chatPollingTimer);
+        chatPollingTimer = null;
+      }
       viewingProfileId = targetId;
       const isSelf = Number(targetId) === Number(currentUserId);
       let data = myProfile;
+
+      await refreshActiveStories();
 
       if (!isSelf) {
         const res = await db.from('profiles').select('*').eq('telegram_id', targetId).single();
@@ -1652,6 +2245,15 @@
       document.getElementById('upload-pp-hint').style.display = isSelf ? 'block' : 'none';
       document.getElementById('upload-board-hint').style.display = isSelf ? 'inline' : 'none';
       document.getElementById('other-player-actions').style.display = isSelf ? 'none' : 'flex';
+
+      const targetHasStory = hasActiveStory(targetId);
+      const ppWrapper = document.getElementById('prof-pp-wrapper');
+      if (targetHasStory) {
+        ppWrapper.classList.add('has-story');
+      } else {
+        ppWrapper.classList.remove('has-story');
+      }
+      document.getElementById('btn-view-prof-story').style.display = targetHasStory ? 'inline-block' : 'none';
 
       const avatarBox = document.getElementById('prof-avatar-box');
       if (data.avatar_url) {
@@ -1690,6 +2292,15 @@
       document.getElementById('prof-custom-decor').innerHTML = data.custom_decor || '';
       switchTab('profile');
       await loadProfileSocialAndPosts(targetId);
+    }
+
+    function handleProfileAvatarClick() {
+      const isSelf = Number(viewingProfileId) === Number(currentUserId);
+      if (isSelf) {
+        document.getElementById('input-avatar-file').click();
+      } else if (hasActiveStory(viewingProfileId)) {
+        openStoryViewer(viewingProfileId);
+      }
     }
 
     function toggleEditProfile() {
@@ -1756,11 +2367,6 @@
       reader.readAsDataURL(file);
     }
 
-    function triggerAvatarUpload() {
-      if (Number(viewingProfileId) !== Number(currentUserId)) return;
-      document.getElementById('input-avatar-file').click();
-    }
-
     function handleAvatarUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1785,20 +2391,38 @@
     }
 
     function switchTab(tabName) {
+      if (tabName !== 'chat-room' && chatPollingTimer) {
+        clearInterval(chatPollingTimer);
+        chatPollingTimer = null;
+      }
+
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tabName).classList.add('active');
 
-      const isProfileSection = (tabName === 'profile' || tabName === 'connections' || tabName === 'profile-posts');
-      document.getElementById('main-status-header').style.display = isProfileSection ? 'none' : 'block';
-      document.getElementById('global-event-banner').style.display = isProfileSection ? 'none' : 'flex';
+      const hideTopHeader = (
+        tabName === 'profile' ||
+        tabName === 'connections' ||
+        tabName === 'profile-posts' ||
+        tabName === 'chat' ||
+        tabName === 'chat-room'
+      );
+      document.getElementById('main-status-header').style.display = hideTopHeader ? 'none' : 'block';
+      document.getElementById('global-event-banner').style.display = hideTopHeader ? 'none' : 'flex';
 
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      const navTarget = isProfileSection ? 'profile' : tabName;
+      let navTarget = tabName;
+      if (tabName === 'profile' || tabName === 'connections' || tabName === 'profile-posts') navTarget = 'profile';
+      if (tabName === 'chat' || tabName === 'chat-room') navTarget = 'chat';
+      if (tabName === 'jobs') navTarget = 'city';
+
       const navEl = document.getElementById('nav-' + navTarget);
       if (navEl) navEl.classList.add('active');
 
       if (tabName === 'notif') loadNotifications();
-      if (tabName === 'feed') loadPosts();
+      if (tabName === 'feed') {
+        refreshActiveStories().then(() => loadPosts());
+      }
+      if (tabName === 'chat') loadRoomchat();
     }
 
     initApp();
