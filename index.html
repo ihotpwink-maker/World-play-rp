@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RP Verse - Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #121214;
+      --card: #1e1e24;
+      --accent: #7c5dfa;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --energy: #f59e0b;
+      --sanity: #10b981;
+      --money: #3b82f6;
+      --health: #ef4444;
+      --happy: #ec4899;
+      --strength: #f97316;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; overflow-x: hidden; }
+
+    /* Loading & Onboarding Overlay */
+    .overlay-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      padding: 24px 20px; overflow-y: auto; display: none;
+    }
+    .overlay-screen.active { display: block; }
+
+    /* Top Status Bar */
+    .status-header {
+      background: var(--card);
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid #2e2e36;
+    }
+    .char-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .clickable-user { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .mini-pp { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; }
+    .badge { background: var(--accent); padding: 2px 7px; border-radius: 12px; font-size: 10px; font-weight: bold; }
+    
+    /* Grid 6 Vital Stats + Security */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .stat-box { background: #151519; padding: 5px 6px; border-radius: 7px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Global Event Banner (4 Hari Real-Time) */
+    .event-banner {
+      background: linear-gradient(90deg, rgba(124,93,250,0.2), rgba(236,72,153,0.2));
+      border-bottom: 1px solid rgba(124,93,250,0.4);
+      padding: 7px 14px; font-size: 11px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Container & Views */
+    .container { padding: 14px; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Card Style */
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #2a2a32; }
+    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: linear-gradient(45deg, #7c5dfa, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+    .post-actions { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .like-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Buttons & Inputs */
+    .btn { background: var(--accent); color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; width: 100%; cursor: pointer; margin-top: 8px; font-size: 13px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; margin-top: 0; }
+    .btn-pink { background: #ec4899; color: white; }
+    .btn-green { background: #10b981; color: white; }
+
+    input, textarea, select {
+      width: 100%; background: #141418; border: 1px solid #2e2e36; color: var(--text);
+      padding: 10px; border-radius: 10px; font-size: 13px; margin-top: 4px; margin-bottom: 10px;
+    }
+    label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* Sub-page Top Nav */
+    .subpage-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #2a2a32;
+    }
+    .back-btn { background: #26262e; color: var(--text); border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .job-status-pill { background: rgba(124, 93, 250, 0.15); border: 1px solid var(--accent); color: #c4b5fd; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+
+    /* Sub-tabs inside City/Economy */
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .pill-tab { background: #1e1e24; border: 1px solid #2e2e36; color: var(--muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+    .pill-tab.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
+
+    /* Profile Page Styling */
+    .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 10px 12px; position: relative; }
+    .pp-glow-wrapper { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .pp-glow { position: absolute; inset: -6px; border-radius: 50%; background: var(--glow-color, #7c5dfa); filter: blur(18px); opacity: 0.75; z-index: 1; }
+    .pp-circle { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; position: relative; z-index: 2; border: 2px solid rgba(255,255,255,0.25); background: #25252d; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; cursor: pointer; overflow: hidden; }
+    .pp-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .board-4-3 { width: 100%; aspect-ratio: 4 / 3; background: #16161a; border: 1px dashed #3f3f4a; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin-top: 6px; }
+    .board-4-3 img { width: 100%; height: 100%; object-fit: cover; }
+    .custom-decor-zone { margin-top: 12px; border-radius: 14px; overflow: hidden; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: var(--card); display: flex; justify-content: space-around;
+      padding: 9px 0; border-top: 1px solid #2e2e36;
+    }
+    .nav-item { color: var(--muted); text-align: center; font-size: 10px; cursor: pointer; flex: 1; }
+    .nav-item.active { color: var(--accent); font-weight: bold; }
+    .nav-icon { font-size: 17px; display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOADING -->
+  <div id="loading-screen" class="overlay-screen active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+    <div style="font-size: 32px; margin-bottom: 10px;">🌌</div>
+    <h3>Memuat RP Verse...</h3>
+    <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Menghubungkan ke database karakter</p>
+  </div>
+
+  <!-- LAYAR REGISTRASI KARAKTER BARU -->
+  <div id="register-screen" class="overlay-screen">
+    <h2 style="margin-bottom: 4px;">✨ Buat Karakter RP</h2>
+    <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">ID Telegram kamu terdeteksi otomatis dan terkunci untuk akun ini.</p>
+
+    <div class="card">
+      <label>ID Telegram (Otomatis)</label>
+      <input type="text" id="reg-tg-id" disabled style="opacity: 0.6;">
+
+      <label>Username In-App (tanpa spasi)</label>
+      <input type="text" id="reg-username" placeholder="Contoh: kaito_phantom">
+
+      <label>Nama Panjang Karakter</label>
+      <input type="text" id="reg-fullname" placeholder="Contoh: Kaito Kuroba">
+
+      <label>Nickname / Julukan</label>
+      <input type="text" id="reg-nickname" placeholder="Contoh: Phantom Thief">
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div>
+          <label>Tipe Role RP</label>
+          <select id="reg-role">
+            <option value="OC">OC (Original Char)</option>
+            <option value="CANON">CANON</option>
+            <option value="AU">AU (Alternate Universe)</option>
+            <option value="CROSSOVER">CROSSOVER</option>
+          </select>
+        </div>
+        <div>
+          <label>Umur (Min. 17)</label>
+          <input type="number" id="reg-age" min="17" value="18">
+        </div>
+      </div>
+
+      <label>Pronouns</label>
+      <input type="text" id="reg-pronouns" value="He/Him" placeholder="He/Him, She/Her, They/Them">
+
+      <button class="btn" id="btn-submit-register" onclick="registerCharacter()">🚀 Mulai Kehidupan RP</button>
+    </div>
+  </div>
+
+  <!-- Header Status Karakter -->
+  <div class="status-header">
+    <div class="char-info">
+      <div class="clickable-user" onclick="openProfile(currentUserId)">
+        <div class="mini-pp" id="header-mini-pp">?</div>
+        <div>
+          <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong> <span class="badge" id="char-role">OC</span>
+          <div style="font-size: 10px; color: var(--muted);" id="tg-id-display">@username • ID: -</div>
+        </div>
+      </div>
+      <div style="text-align: right; font-size: 10px;">
+        <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
+        <div style="color: var(--muted);">🛡️ Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
+      </div>
+    </div>
+
+    <!-- 8 Indikator Vital -->
+    <div class="stats-grid">
+      <div class="stat-box" title="Uang Tunai"><span>💰</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
+      <div class="stat-box" title="Saldo Bank"><span>🏦</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
+      <div class="stat-box" title="Energy"><span>⚡</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
+      <div class="stat-box" title="Sanity"><span>🧠</span> <strong id="sanity-val" style="color: var(--sanity);">85%</strong></div>
+      <div class="stat-box" title="Kesehatan"><span>❤️</span> <strong id="health-val" style="color: var(--health);">100%</strong></div>
+      <div class="stat-box" title="Kebahagiaan"><span>😊</span> <strong id="happy-val" style="color: var(--happy);">80%</strong></div>
+      <div class="stat-box" title="Kekuatan"><span>💪</span> <strong id="strength-val" style="color: var(--strength);">5</strong></div>
+      <div class="stat-box" title="Status Cinta"><span>💍</span> <strong id="love-short-val" style="font-size:10px;">Single</strong></div>
+    </div>
+  </div>
+
+  <!-- Banner Event Global 4 Hari Real-Time -->
+  <div class="event-banner" id="global-event-banner">
+    <span id="global-event-text">🎉 Memuat Event Kota...</span>
+    <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4h</span>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: TIMELINE UPCHAR -->
+    <div id="view-feed" class="view active">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+        <h3>Timeline Upchar</h3>
+        <button class="btn btn-sm btn-outline" onclick="loadPosts()">🔄 Refresh</button>
+      </div>
+
+      <div class="card">
+        <textarea id="new-post-content" rows="2" placeholder="Tulis status upchar atau ajakan plot RP hari ini..."></textarea>
+        <button class="btn btn-sm" style="width:100%;" onclick="createPost()">✍️ Posting Upchar</button>
+      </div>
+
+      <div id="feed-posts-container">
+        <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat postingan...</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: KERJA, BANK, SAHAM & HUNIAN -->
+    <div id="view-city" class="view">
+      <div class="pill-tabs">
+        <div class="pill-tab active" onclick="switchCitySub('work', this)">💼 Kerja & Gym</div>
+        <div class="pill-tab" onclick="switchCitySub('bank', this)">🏦 Bank & Saham</div>
+        <div class="pill-tab" onclick="switchCitySub('home', this)">🏠 Hunian & Keamanan</div>
+        <div class="pill-tab" onclick="switchCitySub('shop', this)">🏥 Klinik & Hiburan</div>
+      </div>
+
+      <!-- SUB 1: KERJA & LATIHAN KEKUATAN -->
+      <div id="city-sub-work" class="city-sub">
+        <div class="card" style="border-color: var(--accent);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>📋 Bursa Lowongan Kerja</strong>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">Status: <strong id="city-job-status" style="color: #c4b5fd;">Pengangguran</strong></div>
+            </div>
+            <button class="btn btn-sm" onclick="openJobSearchPage()">Cari Kerjaan →</button>
+          </div>
+        </div>
+
+        <div id="active-shift-card" class="card" style="display: none;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong id="active-job-title">🧹 Shift Kerja</strong>
+            <span id="active-job-reward" style="color: var(--money); font-weight:bold;">+30 Poin</span>
+          </div>
+          <p id="active-job-desc" style="font-size: 12px; color: var(--muted); margin: 4px 0;">Deskripsi pekerjaan.</p>
+          <div style="font-size: 11px; color: #f59e0b; margin-bottom: 6px;">🎲 5% peluang memicu Event Kejadian Kerja setiap shift!</div>
+          <button class="btn" onclick="doActiveShift()">Mulai Shift Kerja</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>🏋️ Latihan Fisik / Gym</strong>
+            <span style="color: var(--strength); font-weight:bold;">+2 💪 Kekuatan</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Tingkatkan kekuatan fisik. Jika Kekuatan ≥ 10 saat Homeless, keamanan naik dari 0% ke 2%! Biaya: 15 Poin & -15 Energy.</p>
+          <button class="btn btn-outline" onclick="trainStrength()">Latihan Sekarang (15 Poin)</button>
+        </div>
+      </div>
+
+      <!-- SUB 2: BANK & INVESTASI SAHAM -->
+      <div id="city-sub-bank" class="city-sub" style="display:none;">
+        <div class="card">
+          <h4>🏦 Bank Sentral RP Verse</h4>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0 10px;">Uang di Bank 100% aman dari event Perampokan Kota!</p>
+          <div style="display:flex; justify-content:space-between; background:#141418; padding:10px; border-radius:10px; margin-bottom:10px;">
+            <span>Dompet: <strong id="bank-tab-cash" style="color:var(--money);">50</strong></span>
+            <span>Tabungan Bank: <strong id="bank-tab-saved" style="color:#60a5fa;">0</strong></span>
+          </div>
+          <input type="number" id="bank-amount-input" placeholder="Masukkan jumlah poin...">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn btn-sm" style="width:100%;" onclick="bankTransaction('deposit')">📥 Setor ke Bank</button>
+            <button class="btn btn-sm btn-outline" style="width:100%;" onclick="bankTransaction('withdraw')">📤 Tarik Tunai</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>📈 Bursa Saham (RPX Corp)</h4>
+            <span id="stock-trend-badge" class="badge" style="background:#10b981;">▲ Naik</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Harga saham berubah secara real-time tiap beberapa detik.</p>
+          <div style="background:#141418; padding:12px; border-radius:10px; margin:10px 0; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:11px; color:var(--muted);">Harga 1 Lembar Saham</div>
+              <strong id="stock-price-display" style="font-size:18px; color:#f59e0b;">50 Poin</strong>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px; color:var(--muted);">Saham Dimiliki</div>
+              <strong id="stock-owned-display" style="font-size:16px;">0 Lembar</strong>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn btn-sm btn-green" style="width:100%;" onclick="tradeStock('buy')">Beli 1 Saham</button>
+            <button class="btn btn-sm btn-outline" style="width:100%;" onclick="tradeStock('sell')">Jual 1 Saham</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3: HUNIAN & SISTEM KEAMANAN -->
+      <div id="city-sub-home" class="city-sub" style="display:none;">
+        <div class="card">
+          <h4>🛡️ Status Hunian & Keamanan</h4>
+          <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Keamanan melindungi uang tunaimu saat terjadi Event Perampokan dan mencegah penurunan Sanity harian.</p>
+          <div style="margin-top:8px; font-size:13px;">
+            Hunian Saat Ini: <strong id="home-sub-current" style="color:var(--accent);">Homeless</strong> (Keamanan: <strong id="home-sub-sec">0%</strong>)
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>🛏️ Sewa Kamar Kost</strong>
+            <span style="color: var(--sanity); font-weight:bold;">🛡️ Keamanan 26%</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Mencegah Sanity turun setiap hari. Harga: <span class="price-tag" data-base="100">100</span> Poin.</p>
+          <button class="btn btn-outline" onclick="buyHousing('kost', 100)">Pindah ke Kost</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>🏡 Beli Perumahan Biasa</strong>
+            <span style="color: var(--sanity); font-weight:bold;">🛡️ Keamanan 40%</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Lingkungan ramah & cukup aman. Harga: <span class="price-tag" data-base="350">350</span> Poin.</p>
+          <button class="btn btn-outline" onclick="buyHousing('perumahan', 350)">Beli Perumahan Biasa</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>🏰 Beli Rumah Komplek Elit</strong>
+            <span style="color: var(--sanity); font-weight:bold;">🛡️ Keamanan 68%</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Penjagaan ketat 24 jam + bonus +10 Kebahagiaan. Harga: <span class="price-tag" data-base="900">900</span> Poin.</p>
+          <button class="btn" onclick="buyHousing('komplek_elit', 900)">Beli Komplek Elit</button>
+        </div>
+      </div>
+
+      <!-- SUB 4: MAKANAN, KESEHATAN & KEBAHAGIAAN -->
+      <div id="city-sub-shop" class="city-sub" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>🍜 Makan Ramen Hangat</strong>
+            <span style="color: var(--energy); font-weight:bold;">+25 ⚡ Energy</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Harga: <span class="price-tag" data-base="15">15</span> Poin.</p>
+          <button class="btn btn-outline" onclick="consumeItem(15, { energy: 25 })">Beli Ramen</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>💊 Check-up & Vitamin Klinik</strong>
+            <span style="color: var(--health); font-weight:bold;">+30 ❤️ Kesehatan</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Memulihkan kondisi fisik karakter. Harga: <span class="price-tag" data-base="25">25</span> Poin.</p>
+          <button class="btn btn-outline" onclick="consumeItem(25, { health: 30 })">Berobat ke Klinik</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>🎡 Nonton Bioskop / Hiburan Kota</strong>
+            <span style="color: var(--happy); font-weight:bold;">+25 😊 Bahagia & +15 🧠 Sanity</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0;">Menghilangkan stres karakter. Harga: <span class="price-tag" data-base="30">30</span> Poin.</p>
+          <button class="btn btn-outline" onclick="consumeItem(30, { happiness: 25, sanity: 15 })">Nikmati Hiburan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PAGE: HALAMAN CARI KERJAAN -->
+    <div id="view-jobs" class="view">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="switchTab('city')">← Kembali</button>
+        <div class="job-status-pill" id="job-page-status">Status: Pengangguran</div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <h3>Lowongan Personal</h3>
+        <p style="font-size: 11px; color: var(--muted);" id="job-reset-timer">Tawaran unik khusus untukmu • Ganti otomatis tiap 2 hari</p>
+      </div>
+
+      <div id="job-listings-container"></div>
+    </div>
+
+    <!-- TAB 3: NOTIFIKASI INTERAKSI & LAMARAN PACARAN/MARRIED -->
+    <div id="view-notif" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+        <h3>Interaksi & Hubungan</h3>
+        <button class="btn btn-sm btn-outline" onclick="loadNotifications()">🔄 Refresh</button>
+      </div>
+
+      <!-- Permintaan Pacaran / Married Masuk -->
+      <div id="relationship-requests-container"></div>
+
+      <!-- Notifikasi Stalk, Like, dll -->
+      <div id="notif-list-container">
+        <p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada notifikasi interaksi.</p>
+      </div>
+    </div>
+
+    <!-- PAGE: PROFIL KARAKTER (SENDIRI & ORANG LAIN) -->
+    <div id="view-profile" class="view">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="switchTab('feed')">← Kembali</button>
+        <button class="btn btn-sm" id="btn-toggle-edit-profile" onclick="toggleEditProfile()">✏️ Edit & Decor</button>
+      </div>
+
+      <div id="profile-display-mode">
+        <div class="profile-hero">
+          <div class="pp-glow-wrapper">
+            <div class="pp-glow" id="prof-glow"></div>
+            <div class="pp-circle" id="prof-avatar-box" onclick="triggerAvatarUpload()">
+              <span>?</span>
+            </div>
+          </div>
+          <input type="file" id="input-avatar-file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+          <div id="upload-pp-hint" style="font-size: 10px; color: var(--muted); margin-bottom: 6px;">Tap foto untuk ganti PP (cahaya otomatis menyesuaikan tone)</div>
+
+          <h2 id="prof-fullname" style="font-size: 20px;">Nama Karakter</h2>
+          <div style="font-size: 13px; color: var(--accent); font-weight: 600;" id="prof-nickname">"Nickname" (@username)</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 6px;" id="prof-meta">Pronouns • 17 Tahun • Pengangguran</div>
+          <div style="font-size: 12px; color: #f472b6; font-weight: bold; margin-top: 4px;" id="prof-relationship">💍 Status: Single</div>
+
+          <!-- Tombol Ajak Pacaran / Married (Muncul saat melihat profil orang lain) -->
+          <div id="other-player-actions" style="display:none; gap:8px; margin-top:12px; width:100%; max-width:300px;">
+            <button class="btn btn-sm btn-pink" style="flex:1;" onclick="sendRelationshipRequest('Pacaran')">💕 Tembak Pacaran</button>
+            <button class="btn btn-sm" style="flex:1;" onclick="sendRelationshipRequest('Married')">💍 Lamar Married</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size: 13px;">📜 Lore Karakter</strong>
+          <p id="prof-lore" style="font-size: 13px; color: #d1d5db; line-height: 1.5; margin-top: 6px;">-</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size: 13px;">🖼️ Board Personal (4:3)</strong>
+            <span id="upload-board-hint" style="font-size: 11px; color: var(--accent); cursor:pointer;" onclick="triggerBoardUpload()">+ Upload Board</span>
+          </div>
+          <div class="board-4-3" id="prof-board-box" onclick="triggerBoardUpload()">
+            <span style="font-size: 24px;">🗂️</span>
+            <span style="font-size: 12px; color: var(--muted); margin-top: 4px;">Belum ada Board Profile (Rasio 4:3)</span>
+          </div>
+          <input type="file" id="input-board-file" accept="image/*" style="display:none;" onchange="handleBoardUpload(event)">
+        </div>
+
+        <div id="prof-custom-decor" class="custom-decor-zone"></div>
+      </div>
+
+      <!-- Mode Edit Profil & Custom HTML/CSS Decor -->
+      <div id="profile-edit-mode" style="display:none;">
+        <div class="card">
+          <h4 style="margin-bottom: 10px;">Identitas & Biografi Karakter</h4>
+          <label>Nama Panjang Karakter</label>
+          <input type="text" id="edit-fullname">
+
+          <label>Nickname / Julukan</label>
+          <input type="text" id="edit-nickname">
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label>Pronouns</label>
+              <input type="text" id="edit-pronouns">
+            </div>
+            <div>
+              <label>Umur (Min. 17 Tahun)</label>
+              <input type="number" id="edit-age" min="17" max="999">
+            </div>
+          </div>
+
+          <label>Lore Karakter</label>
+          <textarea id="edit-lore" rows="4"></textarea>
+
+          <label>🎨 Custom Coding Hias Profile (HTML / CSS Bebas)</label>
+          <textarea id="edit-decor-code" rows="5"></textarea>
+
+          <button class="btn" onclick="saveProfileChanges()">💾 Simpan ke Database</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-feed" onclick="switchTab('feed')">
+      <span class="nav-icon">🏠</span>Feed RP
+    </div>
+    <div class="nav-item" id="nav-city" onclick="switchTab('city')">
+      <span class="nav-icon">🏙️</span>Kota & Ekonomi
+    </div>
+    <div class="nav-item" id="nav-notif" onclick="switchTab('notif')">
+      <span class="nav-icon">🔔</span>Interaksi
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="openProfile(currentUserId)">
+      <span class="nav-icon">👤</span>Profil
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://trgqjlldlhgcqsomujsea.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_THjppo-Bwlnr-dYBgC0CZg_7SOydwtl';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const tgUser = tg.initDataUnsafe?.user;
+    const currentUserId = tgUser?.id || 88291044;
+    let myProfile = null;
+    let viewingProfileId = currentUserId;
+    let currentStockPrice = 50;
+
+    const ALL_JOBS = [
+      { id: 'robber_novice', title: '🥷 Perampok (Pemula)', energy: 20, reward: 45, desc: 'Menyelinap di gang belakang distrik kumuh.' },
+      { id: 'fire_janitor', title: '🧯 Pemadam (Janitor)', energy: 15, reward: 30, desc: 'Membersihkan peralatan dan markas pemadam kebakaran.' },
+      { id: 'night_barista', title: '☕ Barista Shift Malam', energy: 15, reward: 32, desc: 'Menyeduh kopi untuk para karakter yang begadang.' },
+      { id: 'dark_courier', title: '📦 Kurir Paket Misterius', energy: 18, reward: 38, desc: 'Mengantar kotak tersegel tanpa bertanya apa isinya.' },
+      { id: 'street_busker', title: '🎸 Pengamen Distrik Pusat', energy: 10, reward: 22, desc: 'Menghibur pejalan kaki dengan alunan musik.' },
+      { id: 'lab_assistant', title: '🧪 Asisten Lab Alkimia', energy: 25, reward: 55, desc: 'Membantu meracik ramuan penstabil sanity.' },
+      { id: 'bouncer', title: '🛡️ Penjaga Klub Malam', energy: 20, reward: 40, desc: 'Memastikan tidak ada keributan antar karakter.' },
+      { id: 'archivist', title: '📚 Penjaga Arsip Kota', energy: 12, reward: 26, desc: 'Merapikan catatan lore dan dokumen lama.' }
+    ];
+
+    // ================= EVENT MINGGUAN (SIKLUS 4 HARI REAL-TIME) =================
+    function getGlobal4DayEvent() {
+      const fourDaysMs = 4 * 24 * 60 * 60 * 1000;
+      const cycleIndex = Math.floor(Date.now() / fourDaysMs);
+      const nextCycleMs = (cycleIndex + 1) * fourDaysMs;
+      const hoursLeft = Math.max(1, Math.round((nextCycleMs - Date.now()) / (1000 * 60 * 60)));
+
+      const events = [
+        { id: 'celebration', label: '🎉 Event 4 Hari: Pesta Perayaan Kota (Gaji +20% & Bahagia +5)', salaryMult: 1.2, discountMult: 1.0 },
+        { id: 'discount', label: '🏷️ Event 4 Hari: Diskon Besar Kota (Semua Harga -25%)', salaryMult: 1.0, discountMult: 0.75 },
+        { id: 'robbery', label: '🚨 Event 4 Hari: Gelombang Perampokan! (Simpan Uang di Bank)', salaryMult: 1.0, discountMult: 1.0 }
+      ];
+      return { ...events[cycleIndex % events.length], hoursLeft };
+    }
+
+    // ================= RUMUS KEAMANAN RUMAH =================
+    function calculateSecurity(profile) {
+      const type = profile.house_type || 'homeless';
+      if (type === 'komplek_elit') return 68;
+      if (type === 'perumahan') return 40;
+      if (type === 'kost') return 26;
+      // Homeless: 0% kecuali kekuatan >= 10 jadi 2%
+      return (profile.strength >= 10) ? 2 : 0;
+    }
+
+    function formatHouseName(type) {
+      if (type === 'komplek_elit') return 'Komplek Elit';
+      if (type === 'perumahan') return 'Perumahan Biasa';
+      if (type === 'kost') return 'Kamar Kost';
+      return 'Homeless';
+    }
+
+    // ================= FLUKTUASI HARGA SAHAM REAL-TIME =================
+    function startStockTicker() {
+      setInterval(() => {
+        const change = Math.floor(Math.random() * 17) - 8; // -8 sampai +8
+        currentStockPrice = Math.max(15, Math.min(250, currentStockPrice + change));
+        const priceEl = document.getElementById('stock-price-display');
+        const trendEl = document.getElementById('stock-trend-badge');
+        if (priceEl && trendEl) {
+          priceEl.innerText = `${currentStockPrice} Poin`;
+          if (change >= 0) {
+            trendEl.innerText = `▲ +${change}`;
+            trendEl.style.background = '#10b981';
+          } else {
+            trendEl.innerText = `▼ ${change}`;
+            trendEl.style.background = '#ef4444';
+          }
+        }
+      }, 6000);
+    }
+
+    // ================= STARTUP & LOGIN OTOMATIS =================
+    async function initApp() {
+      const { data } = await db
+        .from('profiles')
+        .select('*')
+        .eq('telegram_id', currentUserId)
+        .maybeSingle();
+
+      document.getElementById('loading-screen').style.display = 'none';
+
+      if (!data) {
+        document.getElementById('reg-tg-id').value = currentUserId;
+        if (tgUser?.username) document.getElementById('reg-username').value = tgUser.username;
+        if (tgUser?.first_name) document.getElementById('reg-fullname').value = tgUser.first_name;
+        document.getElementById('register-screen').classList.add('active');
+      } else {
+        myProfile = data;
+        await checkDailyPenaltiesAndRobbery();
+        updateUI();
+        loadPosts();
+        loadNotifications();
+        startStockTicker();
+      }
+    }
+
+    async function registerCharacter() {
+      const username = document.getElementById('reg-username').value.trim().replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+      const fullname = document.getElementById('reg-fullname').value.trim();
+      const nickname = document.getElementById('reg-nickname').value.trim() || fullname;
+      const role_type = document.getElementById('reg-role').value;
+      const age = parseInt(document.getElementById('reg-age').value, 10);
+      const pronouns = document.getElementById('reg-pronouns').value.trim() || 'They/Them';
+
+      if (!username || !fullname) return tg.showAlert("Username dan Nama wajib diisi!");
+      if (isNaN(age) || age < 17) return tg.showAlert("Umur karakter minimum adalah 17 tahun!");
+
+      const btn = document.getElementById('btn-submit-register');
+      btn.disabled = true; btn.innerText = "Menyimpan...";
+
+      const newChar = {
+        telegram_id: currentUserId,
+        username, fullname, nickname, role_type, pronouns, age,
+        lore: 'Karakter baru di dunia RP Verse.',
+        custom_decor: `<div style="background:rgba(124,93,250,0.15); border:1px solid #7c5dfa; padding:12px; border-radius:12px; text-align:center; font-size:12px;">✨ Halo, aku ${fullname}! Open for RP. ✨</div>`
+      };
+
+      const { data, error } = await db.from('profiles').insert([newChar]).select().single();
+      btn.disabled = false; btn.innerText = "🚀 Mulai Kehidupan RP";
+
+      if (error) return tg.showAlert("Gagal daftar: " + error.message);
+
+      myProfile = data;
+      document.getElementById('register-screen').classList.remove('active');
+      updateUI();
+      loadPosts();
+      loadNotifications();
+      startStockTicker();
+    }
+
+    async function checkDailyPenaltiesAndRobbery() {
+      const lastCheck = new Date(myProfile.last_sanity_check).getTime();
+      const daysPassed = Math.floor((Date.now() - lastCheck) / (1000 * 60 * 60 * 24));
+      if (daysPassed >= 1) {
+        let updates = { last_sanity_check: new Date().toISOString() };
+        // Penalti Homeless -5 Sanity per hari
+        if ((myProfile.house_type || 'homeless') === 'homeless') {
+          updates.sanity = Math.max(0, myProfile.sanity - (daysPassed * 5));
+        }
+        // Cek Event Perampokan 4 Hari jika punya uang tunai di dompet
+        const ev = getGlobal4DayEvent();
+        const sec = calculateSecurity(myProfile);
+        if (ev.id === 'robbery' && myProfile.money > 20) {
+          const chanceRobbed = Math.max(5, 80 - sec); // Makin tinggi keamanan, makin kecil peluang kemalingan
+          if (Math.random() * 100 < chanceRobbed) {
+            const stolen = Math.floor(myProfile.money * 0.3);
+            updates.money = myProfile.money - stolen;
+            tg.showAlert(`🚨 Rumahmu dibobol perampok saat Event Perampokan! Kehilangan ${stolen} Poin tunai (Keamanan ${sec}%). Simpan uang di Bank!`);
+          }
+        }
+        await syncStatsToDB(updates);
+      }
+    }
+
+    // ================= UPDATE TAMPILAN UI =================
+    function updateUI() {
+      if (!myProfile) return;
+      const ev = getGlobal4DayEvent();
+      document.getElementById('global-event-text').innerText = ev.label;
+      document.getElementById('global-event-timer').innerText = `Sisa ${ev.hoursLeft}j`;
+
+      // Update label harga diskon jika event diskon aktif
+      document.querySelectorAll('.price-tag').forEach(el => {
+        const base = Number(el.dataset.base);
+        el.innerText = Math.round(base * ev.discountMult);
+      });
+
+      document.getElementById('header-char-name').innerText = myProfile.fullname;
+      document.getElementById('char-role').innerText = myProfile.role_type;
+      document.getElementById('tg-id-display').innerText = `@${myProfile.username} • ID: ${myProfile.telegram_id}`;
+      
+      document.getElementById('money-val').innerText = myProfile.money;
+      document.getElementById('bank-val').innerText = myProfile.bank_balance || 0;
+      document.getElementById('energy-val').innerText = myProfile.energy + '%';
+      document.getElementById('sanity-val').innerText = myProfile.sanity + '%';
+      document.getElementById('health-val').innerText = (myProfile.health ?? 100) + '%';
+      document.getElementById('happy-val').innerText = (myProfile.happiness ?? 80) + '%';
+      document.getElementById('strength-val').innerText = myProfile.strength ?? 5;
+      document.getElementById('love-short-val').innerText = myProfile.relationship_status || 'Single';
+
+      // Bank & Saham Sub-tab
+      document.getElementById('bank-tab-cash').innerText = myProfile.money;
+      document.getElementById('bank-tab-saved').innerText = myProfile.bank_balance || 0;
+      document.getElementById('stock-owned-display').innerText = `${myProfile.stock_shares || 0} Lembar`;
+
+      // Hunian & Keamanan
+      const houseName = formatHouseName(myProfile.house_type);
+      const secVal = calculateSecurity(myProfile);
+      const hLabel = document.getElementById('housing-label');
+      hLabel.innerText = houseName;
+      hLabel.style.color = (myProfile.house_type || 'homeless') === 'homeless' ? '#ef4444' : '#10b981';
+      document.getElementById('security-val').innerText = `${secVal}%`;
+      document.getElementById('home-sub-current').innerText = houseName;
+      document.getElementById('home-sub-sec').innerText = `${secVal}%`;
+
+      const miniPp = document.getElementById('header-mini-pp');
+      if (myProfile.avatar_url) {
+        miniPp.innerHTML = `<img src="${myProfile.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`;
+      } else {
+        miniPp.innerText = myProfile.fullname.charAt(0).toUpperCase();
+      }
+
+      const jobName = myProfile.current_job || 'Pengangguran';
+      document.getElementById('city-job-status').innerText = jobName;
+      document.getElementById('job-page-status').innerText = `Status: ${jobName}`;
+
+      const jobObj = ALL_JOBS.find(j => j.title === myProfile.current_job);
+      const activeCard = document.getElementById('active-shift-card');
+      if (jobObj) {
+        const finalReward = Math.round(jobObj.reward * ev.salaryMult);
+        activeCard.style.display = 'block';
+        document.getElementById('active-job-title').innerText = jobObj.title;
+        document.getElementById('active-job-reward').innerText = `+${finalReward} Poin`;
+        document.getElementById('active-job-desc').innerText = `${jobObj.desc} (-${jobObj.energy} Energy)`;
+      } else {
+        activeCard.style.display = 'none';
+      }
+    }
+
+    async function syncStatsToDB(updates) {
+      const { data, error } = await db
+        .from('profiles')
+        .update(updates)
+        .eq('telegram_id', currentUserId)
