@@ -48,12 +48,16 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Sticky Top Wrapper so Profile & Stats never get dragged down */
+    .top-sticky-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg);
+    }
     .status-header {
       background: var(--card);
       padding: 10px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
       border-bottom: 1px solid #2e2e36;
     }
     .char-info { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -97,12 +101,79 @@
     .stat-box { background: #151519; padding: 5px 7px; border-radius: 7px; font-size: 10px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
 
     .event-banner {
-      background: linear-gradient(90deg, rgba(124,93,250,0.2), rgba(236,72,153,0.2));
+      background: linear-gradient(90deg, rgba(124,93,250,0.22), rgba(236,72,153,0.22));
+      background-color: #18181f;
       border-bottom: 1px solid rgba(124,93,250,0.4);
       padding: 7px 14px; font-size: 11px; display: flex; justify-content: space-between; align-items: center;
       cursor: pointer; user-select: none;
     }
     .event-banner:active { opacity: 0.85; }
+
+    /* Pull-to-refresh indicator inside feed */
+    .ptr-indicator {
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #c4b5fd;
+      transition: height 0.18s ease;
+    }
+    .ptr-spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(196, 181, 253, 0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .icon-btn {
+      background: #1e1e24;
+      border: 1px solid #2e2e36;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); border-color: var(--accent); }
+
+    /* Hashtag Topic Styling */
+    .hashtag-link {
+      color: #a78bfa;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hashtag-link:hover { text-decoration: underline; }
+
+    .topic-suggestions-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .topic-chip {
+      background: #1e1e24;
+      border: 1px solid #2e2e36;
+      color: #c4b5fd;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .topic-chip:active, .topic-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
     .container { padding: 14px; }
     .view { display: none; animation: fadeIn 0.2s ease; }
@@ -136,7 +207,7 @@
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #2a2a32;
     }
-    .back-btn { background: #26262e; color: var(--text); border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .back-btn { background: #26262e; color: var(--text); border: none; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
     .job-status-pill { background: rgba(124, 93, 250, 0.15); border: 1px solid var(--accent); color: #c4b5fd; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
 
     .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
@@ -355,18 +426,19 @@
         <button type="button" class="back-btn" onclick="closePostModal()">Tutup</button>
       </div>
 
-      <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
         <select id="new-post-type" style="margin:0; width:auto; flex:1;" onchange="togglePostMediaInput()">
           <option value="blog">Blog (Text)</option>
           <option value="media">Media</option>
           <option value="story">Story (24 Jam)</option>
         </select>
-        <button type="button" id="btn-pick-post-media" class="btn btn-sm btn-secondary" style="display:none;" onclick="document.getElementById('input-post-media-file').click()">Pilih Gambar</button>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="insertHashtagTopic()" title="Tambah # Topik" style="font-weight:800; color:#c4b5fd;"># Topik</button>
+        <button type="button" id="btn-pick-post-media" class="btn btn-sm btn-secondary" style="display:none;" onclick="document.getElementById('input-post-media-file').click()">Gambar</button>
       </div>
       <input type="file" id="input-post-media-file" accept="image/*" style="display:none;" onchange="handlePostMediaSelect(event)">
       <div id="post-media-preview-label" style="display:none; font-size:11px; color:var(--accent); margin-bottom:6px;"></div>
 
-      <textarea id="new-post-content" rows="3" placeholder="Tulis updates, cerita blog, atau caption story hari ini..."></textarea>
+      <textarea id="new-post-content" rows="3" placeholder="Tulis updates atau pencet # Topik untuk bikin topik..."></textarea>
       <button class="btn" onclick="createPost()">Posting Sekarang</button>
     </div>
   </div>
@@ -392,46 +464,48 @@
     </div>
   </div>
 
-  <div class="status-header" id="main-status-header">
-    <div class="char-info">
-      <div>
-        <div class="name-badge-row">
-          <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong>
-          <span class="badge" id="char-role">OC</span>
+  <div class="top-sticky-wrapper" id="top-sticky-bar">
+    <div class="status-header" id="main-status-header">
+      <div class="char-info">
+        <div>
+          <div class="name-badge-row">
+            <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong>
+            <span class="badge" id="char-role">OC</span>
+          </div>
+          <div style="font-size: 10px; color: var(--muted); margin-top: 2px;" id="tg-id-display">@username • ID: -</div>
         </div>
-        <div style="font-size: 10px; color: var(--muted); margin-top: 2px;" id="tg-id-display">@username • ID: -</div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="text-align: right; font-size: 10px;">
+            <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
+            <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
+          </div>
+          <div class="clickable-user" onclick="openProfile(currentUserId)" title="Buka Profil & Edit Ava">
+            <div class="mini-pp" id="header-mini-pp" style="border: 1.5px solid var(--accent);">?</div>
+          </div>
+        </div>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="text-align: right; font-size: 10px;">
-          <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
-          <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
-        </div>
-        <div class="clickable-user" onclick="openProfile(currentUserId)" title="Buka Profil & Edit Ava">
-          <div class="mini-pp" id="header-mini-pp" style="border: 1.5px solid var(--accent);">?</div>
-        </div>
+      <div class="stats-grid" id="header-stats-grid">
+        <div class="stat-box" title="Uang Tunai"><span>Cash</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
+        <div class="stat-box" title="Saldo Bank"><span>Bank</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
+        <div class="stat-box" title="Energy"><span>Energy</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
+        <div class="stat-box" title="Sanity"><span>Sanity</span> <strong id="sanity-val" style="color: var(--sanity);">85%</strong></div>
+        <div class="stat-box" title="Kesehatan"><span>Health</span> <strong id="health-val" style="color: var(--health);">100%</strong></div>
+        <div class="stat-box" title="Kebahagiaan"><span>Mood</span> <strong id="happy-val" style="color: var(--happy);">80%</strong></div>
+        <div class="stat-box" title="Kekuatan"><span>STR</span> <strong id="strength-val" style="color: var(--strength);">5</strong></div>
+        <div class="stat-box" title="Status Cinta"><span>Status</span> <strong id="love-short-val" style="font-size:10px; color:#f4f4f6;">Single</strong></div>
       </div>
     </div>
 
-    <div class="stats-grid" id="header-stats-grid">
-      <div class="stat-box" title="Uang Tunai"><span>Cash</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
-      <div class="stat-box" title="Saldo Bank"><span>Bank</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
-      <div class="stat-box" title="Energy"><span>Energy</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
-      <div class="stat-box" title="Sanity"><span>Sanity</span> <strong id="sanity-val" style="color: var(--sanity);">85%</strong></div>
-      <div class="stat-box" title="Kesehatan"><span>Health</span> <strong id="health-val" style="color: var(--health);">100%</strong></div>
-      <div class="stat-box" title="Kebahagiaan"><span>Mood</span> <strong id="happy-val" style="color: var(--happy);">80%</strong></div>
-      <div class="stat-box" title="Kekuatan"><span>STR</span> <strong id="strength-val" style="color: var(--strength);">5</strong></div>
-      <div class="stat-box" title="Status Cinta"><span>Status</span> <strong id="love-short-val" style="font-size:10px; color:#f4f4f6;">Single</strong></div>
-    </div>
-  </div>
-
-  <div class="event-banner" id="global-event-banner" onclick="toggleStatsGrid()" title="Sembunyikan / Tampilkan Status">
-    <span id="global-event-text" style="flex: 1; padding-right: 8px;">Memuat Event Kota...</span>
-    <div style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
-      <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4j</span>
-      <svg id="stats-toggle-triangle" width="11" height="11" viewBox="0 0 24 24" fill="#c4b5fd" style="transition: transform 0.2s ease;">
-        <polygon points="12 5 22 19 2 19"></polygon>
-      </svg>
+    <div class="event-banner" id="global-event-banner" onclick="toggleStatsGrid()" title="Sembunyikan / Tampilkan Status">
+      <span id="global-event-text" style="flex: 1; padding-right: 8px;">Memuat Event Kota...</span>
+      <div style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+        <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4j</span>
+        <svg id="stats-toggle-triangle" width="11" height="11" viewBox="0 0 24 24" fill="#c4b5fd" style="transition: transform 0.2s ease;">
+          <polygon points="12 5 22 19 2 19"></polygon>
+        </svg>
+      </div>
     </div>
   </div>
 
@@ -439,7 +513,17 @@
     <div id="view-feed" class="view active">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
         <h3>Updates</h3>
-        <button class="btn btn-sm btn-outline" onclick="loadPosts()">Refresh</button>
+        <button class="icon-btn" onclick="openSearchPage()" title="Cari Topik & Postingan" aria-label="Search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="ptr-indicator" class="ptr-indicator">
+        <div class="ptr-spinner" id="ptr-spinner"></div>
+        <span id="ptr-text">Tarik ke bawah untuk refresh...</span>
       </div>
 
       <div id="feed-posts-container">
@@ -452,6 +536,18 @@
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
       </button>
+    </div>
+
+    <div id="view-search" class="view">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <input type="text" id="search-topic-input" placeholder="Cari #topik atau kata kunci..." style="margin:0; flex:1;" oninput="handleSearchInput()">
+        <button class="back-btn" onclick="switchTab('feed')">Kembali</button>
+      </div>
+
+      <div style="font-size: 11px; color: var(--muted); font-weight: 600;">Saran Topik (#)</div>
+      <div class="topic-suggestions-wrap" id="search-topic-suggestions"></div>
+
+      <div id="search-results-container"></div>
     </div>
 
     <div id="view-chat" class="view">
@@ -813,7 +909,7 @@
     </div>
   </div>
 
-  <div class="bottom-nav">
+  <div class="bottom-nav" id="main-bottom-nav">
     <div class="nav-item active" id="nav-feed" onclick="switchTab('feed')">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
@@ -845,6 +941,9 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      if (typeof tg.disableVerticalSwipes === 'function') {
+        tg.disableVerticalSwipes();
+      }
     }
 
     function notifyUser(msg) {
@@ -867,6 +966,7 @@
     let cachedFollowersIds = [];
     let cachedFollowingIds = [];
     let cachedProfilePosts = [];
+    let cachedFeedPosts = [];
     let selectedPostMediaDataUrl = null;
 
     // Active Stories Map: { [authorId]: Array<StoryPost> }
@@ -895,6 +995,209 @@
       { id: 'bouncer', title: 'Penjaga Klub Malam', energy: 20, reward: 40, desc: 'Memastikan tidak ada keributan antar karakter.' },
       { id: 'archivist', title: 'Penjaga Arsip Kota', energy: 12, reward: 26, desc: 'Merapikan catatan lore dan dokumen lama.' }
     ];
+
+    function formatContentWithTopics(text) {
+      if (!text) return '';
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped.replace(/(^|\s)(#[a-zA-Z0-9_]+)/g, (match, prefix, tag) => {
+        return `${prefix}<span class="hashtag-link" onclick="event.stopPropagation(); openSearchWithTag('${tag}')">${tag}</span>`;
+      });
+    }
+
+    function insertHashtagTopic() {
+      const textarea = document.getElementById('new-post-content');
+      const val = textarea.value;
+      const needsSpace = val.length > 0 && !/\s$/.test(val);
+      textarea.value = val + (needsSpace ? ' #' : '#');
+      textarea.focus();
+    }
+
+    // ==========================================
+    // PULL TO REFRESH (FEED ONLY, STICKY HEADER LOCKED)
+    // ==========================================
+    function setupFeedPullToRefresh() {
+      const feedView = document.getElementById('view-feed');
+      const indicator = document.getElementById('ptr-indicator');
+      const ptrText = document.getElementById('ptr-text');
+      const ptrSpinner = document.getElementById('ptr-spinner');
+
+      let startY = 0;
+      let pulling = false;
+      let refreshing = false;
+
+      feedView.addEventListener('touchstart', (e) => {
+        if (refreshing || !feedView.classList.contains('active')) return;
+        if (window.scrollY <= 2) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+        }
+      }, { passive: true });
+
+      feedView.addEventListener('touchmove', (e) => {
+        if (!pulling || refreshing) return;
+        const currentY = e.touches[0].clientY;
+        const diff = currentY - startY;
+        if (diff > 10 && window.scrollY <= 2) {
+          const pullHeight = Math.min(54, Math.round(diff * 0.45));
+          indicator.style.height = `${pullHeight}px`;
+          ptrSpinner.style.display = 'none';
+          ptrText.innerText = pullHeight >= 42 ? 'Lepas untuk refresh beranda' : 'Tarik ke bawah untuk refresh...';
+        } else {
+          indicator.style.height = '0px';
+        }
+      }, { passive: true });
+
+      feedView.addEventListener('touchend', async () => {
+        if (!pulling || refreshing) return;
+        pulling = false;
+        const currentH = parseInt(indicator.style.height || '0', 10);
+        if (currentH >= 42) {
+          refreshing = true;
+          indicator.style.height = '42px';
+          ptrSpinner.style.display = 'inline-block';
+          ptrText.innerText = 'Memuat updates terbaru...';
+          await refreshActiveStories();
+          await loadPosts();
+          ptrSpinner.style.display = 'none';
+          indicator.style.height = '0px';
+          refreshing = false;
+        } else {
+          indicator.style.height = '0px';
+        }
+      });
+    }
+
+    // ==========================================
+    // DEDICATED SEARCH & TOPIC (#) PAGE
+    // ==========================================
+    function openSearchPage(initialQuery = '') {
+      switchTab('search');
+      const input = document.getElementById('search-topic-input');
+      input.value = initialQuery;
+      renderSearchSuggestions();
+      renderSearchResults();
+      if (!initialQuery) {
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function openSearchWithTag(tag) {
+      openSearchPage(tag);
+    }
+
+    function extractPopularTopics() {
+      const counts = {};
+      cachedFeedPosts.forEach(p => {
+        if (!p.content || p.is_archived) return;
+        const matches = p.content.match(/#[a-zA-Z0-9_]+/g);
+        if (matches) {
+          matches.forEach(raw => {
+            const key = raw.toLowerCase();
+            counts[key] = (counts[key] || 0) + 1;
+          });
+        }
+      });
+
+      const sorted = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(entry => entry[0]);
+
+      const defaults = ['#openrp', '#introduce', '#plot', '#au', '#event', '#curhat'];
+      defaults.forEach(d => {
+        if (!sorted.includes(d)) sorted.push(d);
+      });
+      return sorted.slice(0, 8);
+    }
+
+    function renderSearchSuggestions() {
+      const wrap = document.getElementById('search-topic-suggestions');
+      const currentVal = document.getElementById('search-topic-input').value.trim().toLowerCase();
+      const topics = extractPopularTopics();
+
+      wrap.innerHTML = '';
+      topics.forEach(tag => {
+        const isActive = currentVal === tag;
+        wrap.innerHTML += `
+          <span class="topic-chip ${isActive ? 'active' : ''}" onclick="selectTopicSuggestion('${tag}')">${tag}</span>
+        `;
+      });
+    }
+
+    function selectTopicSuggestion(tag) {
+      const input = document.getElementById('search-topic-input');
+      if (input.value.trim().toLowerCase() === tag) {
+        input.value = '';
+      } else {
+        input.value = tag;
+      }
+      renderSearchSuggestions();
+      renderSearchResults();
+    }
+
+    function handleSearchInput() {
+      renderSearchSuggestions();
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      const container = document.getElementById('search-results-container');
+      const query = document.getElementById('search-topic-input').value.trim().toLowerCase();
+      const activePosts = cachedFeedPosts.filter(p => !p.is_archived);
+
+      let matched = activePosts;
+      if (query) {
+        matched = activePosts.filter(p => {
+          const contentMatch = (p.content || '').toLowerCase().includes(query);
+          const authorName = (p.profiles?.fullname || '').toLowerCase();
+          const authorUser = (p.profiles?.username || '').toLowerCase();
+          return contentMatch || authorName.includes(query) || authorUser.includes(query);
+        });
+      }
+
+      if (matched.length === 0) {
+        container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); margin-top:24px;">Tidak ada postingan untuk "${query}".</p>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      matched.forEach(post => {
+        const author = post.profiles || { fullname: 'Unknown', username: 'user', role_type: 'OC' };
+        const avatarHtml = author.avatar_url
+          ? `<img src="${author.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
+          : author.fullname.charAt(0).toUpperCase();
+        const typeLabel = (post.post_type || 'blog').toUpperCase();
+        const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
+        const ringClass = hasActiveStory(post.author_id) ? 'story-ring-active' : '';
+
+        container.innerHTML += `
+          <div class="card">
+            <div class="post-header">
+              <div class="post-author-area" onclick="openProfile(${post.author_id})">
+                <div class="${ringClass}">
+                  <div class="avatar">${avatarHtml}</div>
+                </div>
+                <div>
+                  <div class="name-badge-row">
+                    <strong>${author.fullname}</strong>
+                    <span class="badge">${author.role_type}</span>
+                  </div>
+                  <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">@${author.username} • Tap untuk lihat profil</div>
+                </div>
+              </div>
+              <span class="badge-muted">${typeLabel}</span>
+            </div>
+            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${formatContentWithTopics(post.content)}</p>` : ''}
+            ${mediaHtml}
+            <div class="post-actions">
+              <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">Like (${post.likes_count})</span>
+            </div>
+          </div>
+        `;
+      });
+    }
 
     function toggleStatsGrid() {
       isStatsCollapsed = !isStatsCollapsed;
@@ -974,6 +1277,7 @@
     }
 
     async function initApp() {
+      setupFeedPullToRefresh();
       try {
         if (!currentUserId) {
           document.getElementById('loading-screen').style.display = 'none';
@@ -1019,7 +1323,7 @@
       const nickname = document.getElementById('reg-nickname').value.trim() || fullname;
       const role_type = document.getElementById('reg-role').value;
       const age = parseInt(document.getElementById('reg-age').value, 10);
-      const pronouns = document.getElementById('reg-pronouns').value.trim() || 'They/Them';
+      const pronouns = document.getElementById('reg-pronouns').value.trim() || 'He/Him';
 
       if (!finalTgId || isNaN(finalTgId)) return notifyUser("ID Telegram wajib diisi dengan angka yang valid!");
       if (!username || !fullname) return notifyUser("Username dan Nama wajib diisi!");
@@ -1406,7 +1710,11 @@
       }
 
       await refreshActiveStories();
-      loadPosts();
+      await loadPosts();
+      if (document.getElementById('view-search').classList.contains('active')) {
+        renderSearchSuggestions();
+        renderSearchResults();
+      }
       if (document.getElementById('view-chat').classList.contains('active')) {
         loadRoomchat();
       }
@@ -1470,7 +1778,7 @@
         html += `<img src="${story.media_url}" style="width:100%; max-height:46vh; object-fit:contain; border-radius:12px; margin-bottom:12px;">`;
       }
       if (story.content) {
-        html += `<p style="font-size:15px; line-height:1.5; white-space:pre-line;">${story.content}</p>`;
+        html += `<p style="font-size:15px; line-height:1.5; white-space:pre-line;">${formatContentWithTopics(story.content)}</p>`;
       }
       body.innerHTML = html;
 
@@ -1505,13 +1813,14 @@
         .from('posts')
         .select('*, profiles(telegram_id, username, fullname, role_type, avatar_url)')
         .order('created_at', { ascending: false })
-        .limit(40);
+        .limit(60);
 
       if (error || !data) {
         container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada updates.</p>';
         return;
       }
 
+      cachedFeedPosts = data;
       const visiblePosts = data.filter(p => !p.is_archived);
       if (visiblePosts.length === 0) {
         container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada updates. Tekan tanda + di kanan bawah untuk membuat postingan.</p>';
@@ -1545,7 +1854,7 @@
               </div>
               <span class="badge-muted">${typeLabel}</span>
             </div>
-            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${post.content}</p>` : ''}
+            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${formatContentWithTopics(post.content)}</p>` : ''}
             ${mediaHtml}
             <div class="post-actions">
               <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">Like (${post.likes_count})</span>
@@ -1565,7 +1874,10 @@
           message: `@${myProfile.username} menyukai postinganmu.`
         }]);
       }
-      loadPosts();
+      await loadPosts();
+      if (document.getElementById('view-search').classList.contains('active')) {
+        renderSearchResults();
+      }
     }
 
     // ==========================================
@@ -2239,7 +2551,7 @@
               <span class="badge-muted">${typeLabel}</span>
               <span style="font-size:11px; color:var(--muted);">${new Date(post.created_at).toLocaleDateString('id-ID')}</span>
             </div>
-            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${post.content}</p>` : ''}
+            ${post.content ? `<p style="font-size: 14px; line-height: 1.4; white-space: pre-line;">${formatContentWithTopics(post.content)}</p>` : ''}
             ${mediaHtml}
             <div class="post-actions">
               <span class="like-btn" onclick="likePost('${post.id}', ${post.likes_count}, ${post.author_id})">Like (${post.likes_count})</span>
@@ -2452,10 +2764,11 @@
         tabName === 'connections' ||
         tabName === 'profile-posts' ||
         tabName === 'chat' ||
-        tabName === 'chat-room'
+        tabName === 'chat-room' ||
+        tabName === 'search'
       );
-      document.getElementById('main-status-header').style.display = hideTopHeader ? 'none' : 'block';
-      document.getElementById('global-event-banner').style.display = hideTopHeader ? 'none' : 'flex';
+      document.getElementById('top-sticky-bar').style.display = hideTopHeader ? 'none' : 'block';
+      document.getElementById('main-bottom-nav').style.display = (tabName === 'search') ? 'none' : 'flex';
 
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       let navTarget = tabName;
