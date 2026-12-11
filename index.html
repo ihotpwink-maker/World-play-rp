@@ -56,20 +56,53 @@
       z-index: 20;
       border-bottom: 1px solid #2e2e36;
     }
-    .char-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .char-info { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .clickable-user { cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    .mini-pp { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; }
-    .badge { background: var(--accent); padding: 2px 7px; border-radius: 12px; font-size: 10px; font-weight: bold; }
-    .badge-muted { background: #26262e; color: #d1d5db; padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .mini-pp { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; flex-shrink: 0; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .name-badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 7px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.3px;
+    }
+    .badge-muted {
+      background: #26262e;
+      color: #d1d5db;
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
     .stat-box { background: #151519; padding: 5px 7px; border-radius: 7px; font-size: 10px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
 
     .event-banner {
       background: linear-gradient(90deg, rgba(124,93,250,0.2), rgba(236,72,153,0.2));
       border-bottom: 1px solid rgba(124,93,250,0.4);
       padding: 7px 14px; font-size: 11px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; user-select: none;
     }
+    .event-banner:active { opacity: 0.85; }
 
     .container { padding: 14px; }
     .view { display: none; animation: fadeIn 0.2s ease; }
@@ -361,20 +394,26 @@
 
   <div class="status-header" id="main-status-header">
     <div class="char-info">
-      <div class="clickable-user" onclick="openProfile(currentUserId)">
-        <div class="mini-pp" id="header-mini-pp">?</div>
-        <div>
-          <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong> <span class="badge" id="char-role">OC</span>
-          <div style="font-size: 10px; color: var(--muted);" id="tg-id-display">@username • ID: -</div>
+      <div>
+        <div class="name-badge-row">
+          <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong>
+          <span class="badge" id="char-role">OC</span>
         </div>
+        <div style="font-size: 10px; color: var(--muted); margin-top: 2px;" id="tg-id-display">@username • ID: -</div>
       </div>
-      <div style="text-align: right; font-size: 10px;">
-        <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
-        <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
+
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="text-align: right; font-size: 10px;">
+          <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
+          <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
+        </div>
+        <div class="clickable-user" onclick="openProfile(currentUserId)" title="Buka Profil & Edit Ava">
+          <div class="mini-pp" id="header-mini-pp" style="border: 1.5px solid var(--accent);">?</div>
+        </div>
       </div>
     </div>
 
-    <div class="stats-grid">
+    <div class="stats-grid" id="header-stats-grid">
       <div class="stat-box" title="Uang Tunai"><span>Cash</span> <strong id="money-val" style="color: var(--money);">50</strong></div>
       <div class="stat-box" title="Saldo Bank"><span>Bank</span> <strong id="bank-val" style="color: #60a5fa;">0</strong></div>
       <div class="stat-box" title="Energy"><span>Energy</span> <strong id="energy-val" style="color: var(--energy);">100%</strong></div>
@@ -386,9 +425,14 @@
     </div>
   </div>
 
-  <div class="event-banner" id="global-event-banner">
-    <span id="global-event-text">Memuat Event Kota...</span>
-    <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4j</span>
+  <div class="event-banner" id="global-event-banner" onclick="toggleStatsGrid()" title="Sembunyikan / Tampilkan Status">
+    <span id="global-event-text" style="flex: 1; padding-right: 8px;">Memuat Event Kota...</span>
+    <div style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+      <span id="global-event-timer" style="color: #c4b5fd; font-weight: bold;">4j</span>
+      <svg id="stats-toggle-triangle" width="11" height="11" viewBox="0 0 24 24" fill="#c4b5fd" style="transition: transform 0.2s ease;">
+        <polygon points="12 5 22 19 2 19"></polygon>
+      </svg>
+    </div>
   </div>
 
   <div class="container">
@@ -790,11 +834,6 @@
         <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
       </span>Interaksi
     </div>
-    <div class="nav-item" id="nav-profile" onclick="openProfile(currentUserId)">
-      <span class="nav-icon">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-      </span>Profil
-    </div>
   </div>
 
   <script>
@@ -822,6 +861,7 @@
     let viewingProfileId = currentUserId;
     let viewingProfileData = null;
     let currentStockPrice = 50;
+    let isStatsCollapsed = false;
 
     let cachedFriendsIds = [];
     let cachedFollowersIds = [];
@@ -855,6 +895,14 @@
       { id: 'bouncer', title: 'Penjaga Klub Malam', energy: 20, reward: 40, desc: 'Memastikan tidak ada keributan antar karakter.' },
       { id: 'archivist', title: 'Penjaga Arsip Kota', energy: 12, reward: 26, desc: 'Merapikan catatan lore dan dokumen lama.' }
     ];
+
+    function toggleStatsGrid() {
+      isStatsCollapsed = !isStatsCollapsed;
+      const grid = document.getElementById('header-stats-grid');
+      const tri = document.getElementById('stats-toggle-triangle');
+      if (grid) grid.style.display = isStatsCollapsed ? 'none' : 'grid';
+      if (tri) tri.style.transform = isStatsCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
 
     function getGlobal4DayEvent() {
       const fourDaysMs = 4 * 24 * 60 * 60 * 1000;
@@ -1488,8 +1536,11 @@
                   <div class="avatar">${avatarHtml}</div>
                 </div>
                 <div>
-                  <strong>${author.fullname}</strong> <span class="badge">${author.role_type}</span>
-                  <div style="font-size: 11px; color: var(--muted);">@${author.username} • Tap untuk lihat profil</div>
+                  <div class="name-badge-row">
+                    <strong>${author.fullname}</strong>
+                    <span class="badge">${author.role_type}</span>
+                  </div>
+                  <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">@${author.username} • Tap untuk lihat profil</div>
                 </div>
               </div>
               <span class="badge-muted">${typeLabel}</span>
@@ -1521,7 +1572,6 @@
     // ROOMCHAT (STORIES + MUTUAL/FRIEND CHAT)
     // ==========================================
     async function getFriendsAndMutualsList() {
-      // 1. Accepted Friends
       const friendsRes = await db
         .from('friends')
         .select('*')
@@ -1536,7 +1586,6 @@
         });
       }
 
-      // 2. Mutual Followers (saling follow)
       const [followingRes, followersRes] = await Promise.all([
         db.from('follows').select('following_id').eq('follower_id', currentUserId),
         db.from('follows').select('follower_id').eq('following_id', currentUserId)
@@ -1571,7 +1620,6 @@
       await refreshActiveStories();
       const contacts = await getFriendsAndMutualsList();
 
-      // Render Story Strip (Top of Roomchat)
       const strip = document.getElementById('roomchat-story-strip');
       const myAvatarHtml = myProfile.avatar_url
         ? `<img src="${myProfile.avatar_url}">`
@@ -1590,7 +1638,6 @@
         </div>
       `;
 
-      // Tampilkan teman/mutual yang punya story aktif (pinggiran menyala)
       contacts.forEach(c => {
         const cid = Number(c.telegram_id);
         if (hasActiveStory(cid)) {
@@ -1609,14 +1656,12 @@
       });
       strip.innerHTML = stripHtml;
 
-      // Render Personal Chat List (Bottom of Roomchat)
       const listContainer = document.getElementById('roomchat-contacts-container');
       if (contacts.length === 0) {
         listContainer.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); margin-top:20px;">Belum ada teman atau mutual untuk diajak chat. Tambahkan teman atau saling follow terlebih dahulu.</p>`;
         return;
       }
 
-      // Ambil pesan terakhir untuk preview
       const { data: recentMsgs } = await db
         .from('messages')
         .select('*')
@@ -1651,7 +1696,7 @@
                 <div class="avatar" style="border:2px solid var(--bg);">${avHtml}</div>
               </div>
               <div style="overflow:hidden; flex:1;">
-                <div style="display:flex; align-items:center; gap:6px;">
+                <div class="name-badge-row">
                   <strong style="font-size:13px; white-space:nowrap;">${c.fullname}</strong>
                   <span class="badge-muted">${c.relationBadge}</span>
                 </div>
@@ -2130,8 +2175,11 @@
             <div style="display:flex; align-items:center; gap:10px;">
               <div class="avatar">${avHtml}</div>
               <div>
-                <strong style="font-size:13px;">${u.fullname}</strong> <span class="badge">${u.role_type}</span>
-                <div style="font-size:11px; color:var(--muted);">@${u.username}</div>
+                <div class="name-badge-row">
+                  <strong style="font-size:13px;">${u.fullname}</strong>
+                  <span class="badge">${u.role_type}</span>
+                </div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">@${u.username}</div>
               </div>
             </div>
             <span style="font-size:11px; color:var(--accent);">Buka Profil</span>
@@ -2411,7 +2459,6 @@
 
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       let navTarget = tabName;
-      if (tabName === 'profile' || tabName === 'connections' || tabName === 'profile-posts') navTarget = 'profile';
       if (tabName === 'chat' || tabName === 'chat-room') navTarget = 'chat';
       if (tabName === 'jobs') navTarget = 'city';
 
