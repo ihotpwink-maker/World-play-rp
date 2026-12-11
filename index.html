@@ -415,6 +415,7 @@
         <button class="btn btn-sm btn-outline" onclick="loadNotifications()">Refresh</button>
       </div>
 
+      <div id="friend-requests-container"></div>
       <div id="relationship-requests-container"></div>
 
       <div id="notif-list-container">
@@ -449,9 +450,12 @@
               <button class="btn btn-sm" id="btn-follow-toggle" style="flex:1;" onclick="toggleFollowUser()">Follow</button>
               <button class="btn btn-sm btn-secondary" id="btn-friend-toggle" style="flex:1;" onclick="toggleFriendUser()">Add Friend</button>
             </div>
-            <div style="display:flex; gap:8px;">
+            <div id="love-request-buttons" style="display:none; gap:8px;">
               <button class="btn btn-sm btn-pink" style="flex:1;" onclick="sendRelationshipRequest('Pacaran')">Tembak Pacaran</button>
               <button class="btn btn-sm btn-outline" style="flex:1;" onclick="sendRelationshipRequest('Married')">Lamar Married</button>
+            </div>
+            <div id="love-locked-hint" style="font-size:11px; color:var(--muted);">
+              Opsi Pacaran / Married terbuka setelah berteman.
             </div>
           </div>
 
@@ -616,6 +620,11 @@
     let cachedFollowingIds = [];
     let cachedProfilePosts = [];
     let selectedPostMediaDataUrl = null;
+
+    // Status relasi pertemanan antara currentUserId dan viewingProfileId:
+    // 'none' | 'outgoing_pending' | 'incoming_pending' | 'accepted'
+    let friendRelationState = 'none';
+    let friendRelationRecordId = null;
 
     const ALL_JOBS = [
       { id: 'robber_novice', title: 'Perampok (Pemula)', energy: 20, reward: 45, desc: 'Menyelinap di gang belakang distrik kumuh.' },
@@ -1176,6 +1185,10 @@
 
     async function sendRelationshipRequest(reqType) {
       if (Number(viewingProfileId) === Number(currentUserId)) return;
+      if (friendRelationState !== 'accepted') {
+        return notifyUser("Kalian harus berteman (sudah di-ACC) sebelum mengirim permintaan hubungan.");
+      }
+
       const { error } = await db.from('relationship_requests').insert([{
         sender_id: currentUserId,
         receiver_id: viewingProfileId,
@@ -1212,7 +1225,62 @@
       loadNotifications();
     }
 
+    async function respondFriendRequest(reqId, senderId, accept) {
+      if (accept) {
+        const { error } = await db.from('friends').update({ status: 'accepted' }).eq('id', reqId);
+        if (error) return notifyUser("Gagal menerima permintaan teman: " + error.message);
+
+        await db.from('notifications').insert([{
+          recipient_id: senderId,
+          actor_id: currentUserId,
+          type: 'friend_accept',
+          message: `@${myProfile.username} menerima permintaan pertemananmu.`
+        }]);
+        notifyUser("Permintaan pertemanan diterima.");
+      } else {
+        await db.from('friends').delete().eq('id', reqId);
+        notifyUser("Permintaan pertemanan ditolak.");
+      }
+      loadNotifications();
+    }
+
     async function loadNotifications() {
+      // 1. Permintaan Pertemanan Masuk (pending)
+      const friendReqContainer = document.getElementById('friend-requests-container');
+      const { data: fReqs } = await db
+        .from('friends')
+        .select('*')
+        .eq('friend_id', currentUserId)
+        .eq('status', 'pending');
+
+      friendReqContainer.innerHTML = '';
+      if (fReqs && fReqs.length > 0) {
+        const senderIds = fReqs.map(r => r.user_id);
+        const { data: senderProfiles } = await db
+          .from('profiles')
+          .select('telegram_id, username, fullname')
+          .in('telegram_id', senderIds);
+
+        const profileMap = {};
+        if (senderProfiles) {
+          senderProfiles.forEach(p => { profileMap[Number(p.telegram_id)] = p; });
+        }
+
+        fReqs.forEach(r => {
+          const sender = profileMap[Number(r.user_id)] || { fullname: 'Seseorang', username: 'user' };
+          friendReqContainer.innerHTML += `
+            <div class="card" style="border-color: var(--accent);">
+              <strong>Permintaan Pertemanan dari ${sender.fullname} (@${sender.username})</strong>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button class="btn btn-sm btn-green" style="flex:1;" onclick="respondFriendRequest('${r.id}', ${r.user_id}, true)">Terima</button>
+                <button class="btn btn-sm btn-danger" style="flex:1;" onclick="respondFriendRequest('${r.id}', ${r.user_id}, false)">Tolak</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // 2. Permintaan Pacaran / Married Masuk (pending)
       const reqContainer = document.getElementById('relationship-requests-container');
       const { data: reqs } = await db
         .from('relationship_requests')
@@ -1236,6 +1304,7 @@
         });
       }
 
+      // 3. Log Interaksi Lainnya
       const container = document.getElementById('notif-list-container');
       const { data } = await db
         .from('notifications')
@@ -1260,16 +1329,39 @@
     }
 
     async function loadProfileSocialAndPosts(targetId) {
-      // 1. Friends
+      // 1. Friends (hanya yang statusnya 'accepted' yang dihitung sebagai teman)
       const friendsRes = await db
         .from('friends')
         .select('*')
         .or(`user_id.eq.${targetId},friend_id.eq.${targetId}`);
+
       const friendSet = new Set();
+      friendRelationState = 'none';
+      friendRelationRecordId = null;
+
       if (friendsRes.data) {
         friendsRes.data.forEach(row => {
-          const otherId = Number(row.user_id) === Number(targetId) ? Number(row.friend_id) : Number(row.user_id);
-          if (otherId !== Number(targetId)) friendSet.add(otherId);
+          const uId = Number(row.user_id);
+          const fId = Number(row.friend_id);
+          const otherId = uId === Number(targetId) ? fId : uId;
+
+          if (row.status === 'accepted' && otherId !== Number(targetId)) {
+            friendSet.add(otherId);
+          }
+
+          // Cek relasi spesifik antara currentUserId dengan targetId
+          if (Number(targetId) !== Number(currentUserId)) {
+            const involvesBoth = (uId === Number(currentUserId) && fId === Number(targetId)) ||
+                                 (uId === Number(targetId) && fId === Number(currentUserId));
+            if (involvesBoth) {
+              friendRelationRecordId = row.id;
+              if (row.status === 'accepted') {
+                friendRelationState = 'accepted';
+              } else if (row.status === 'pending') {
+                friendRelationState = (uId === Number(currentUserId)) ? 'outgoing_pending' : 'incoming_pending';
+              }
+            }
+          }
         });
       }
       cachedFriendsIds = Array.from(friendSet);
@@ -1292,18 +1384,41 @@
       document.getElementById('prof-followers-count').innerText = cachedFollowersIds.length;
       document.getElementById('prof-following-count').innerText = cachedFollowingIds.length;
 
-      // Update Follow / Friend button states if viewing someone else
+      // Update tombol interaksi jika melihat profil orang lain
       if (Number(targetId) !== Number(currentUserId)) {
         const isFollowing = cachedFollowersIds.includes(Number(currentUserId));
-        const isFriend = cachedFriendsIds.includes(Number(currentUserId));
         const btnFollow = document.getElementById('btn-follow-toggle');
         const btnFriend = document.getElementById('btn-friend-toggle');
+        const loveBtns = document.getElementById('love-request-buttons');
+        const loveHint = document.getElementById('love-locked-hint');
 
         btnFollow.innerText = isFollowing ? 'Following' : 'Follow';
         btnFollow.className = isFollowing ? 'btn btn-sm btn-outline' : 'btn btn-sm';
 
-        btnFriend.innerText = isFriend ? 'Teman' : 'Add Friend';
-        btnFriend.className = isFriend ? 'btn btn-sm btn-green' : 'btn btn-sm btn-secondary';
+        if (friendRelationState === 'accepted') {
+          btnFriend.innerText = 'Teman';
+          btnFriend.className = 'btn btn-sm btn-green';
+          loveBtns.style.display = 'flex';
+          loveHint.style.display = 'none';
+        } else if (friendRelationState === 'outgoing_pending') {
+          btnFriend.innerText = 'Pending (Batalkan)';
+          btnFriend.className = 'btn btn-sm btn-outline';
+          loveBtns.style.display = 'none';
+          loveHint.style.display = 'block';
+          loveHint.innerText = 'Menunggu konfirmasi pertemanan dari karakter ini.';
+        } else if (friendRelationState === 'incoming_pending') {
+          btnFriend.innerText = 'ACC Friend';
+          btnFriend.className = 'btn btn-sm btn-green';
+          loveBtns.style.display = 'none';
+          loveHint.style.display = 'block';
+          loveHint.innerText = 'Karakter ini mengirim permintaan teman. ACC untuk membuka opsi hubungan.';
+        } else {
+          btnFriend.innerText = 'Add Friend';
+          btnFriend.className = 'btn btn-sm btn-secondary';
+          loveBtns.style.display = 'none';
+          loveHint.style.display = 'block';
+          loveHint.innerText = 'Opsi Pacaran / Married terbuka setelah berteman.';
+        }
       }
 
       // 4. Posts & Archive
@@ -1341,19 +1456,48 @@
       const targetId = Number(viewingProfileId);
       if (targetId === Number(currentUserId)) return;
 
-      const isFriend = cachedFriendsIds.includes(Number(currentUserId));
-      if (isFriend) {
-        await db.from('friends').delete().or(`and(user_id.eq.${currentUserId},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${currentUserId})`);
-      } else {
-        const { error } = await db.from('friends').insert([{ user_id: currentUserId, friend_id: targetId, status: 'accepted' }]);
-        if (error) return notifyUser("Gagal menambah teman: " + error.message);
+      if (friendRelationState === 'none') {
+        // Kirim permintaan pertemanan (pending)
+        const { error } = await db.from('friends').insert([{
+          user_id: currentUserId,
+          friend_id: targetId,
+          status: 'pending'
+        }]);
+        if (error) return notifyUser("Gagal mengirim permintaan teman: " + error.message);
+
         await db.from('notifications').insert([{
           recipient_id: targetId,
           actor_id: currentUserId,
-          type: 'friend',
-          message: `@${myProfile.username} menambahkanmu sebagai teman.`
+          type: 'friend_request',
+          message: `@${myProfile.username} mengirim permintaan pertemanan. Cek tab Interaksi.`
         }]);
+        notifyUser("Permintaan pertemanan terkirim. Menunggu ACC pihak lawan.");
+      } else if (friendRelationState === 'outgoing_pending') {
+        // Batalkan permintaan yang dikirim
+        if (friendRelationRecordId) {
+          await db.from('friends').delete().eq('id', friendRelationRecordId);
+        }
+        notifyUser("Permintaan pertemanan dibatalkan.");
+      } else if (friendRelationState === 'incoming_pending') {
+        // ACC permintaan teman yang masuk
+        if (friendRelationRecordId) {
+          await db.from('friends').update({ status: 'accepted' }).eq('id', friendRelationRecordId);
+          await db.from('notifications').insert([{
+            recipient_id: targetId,
+            actor_id: currentUserId,
+            type: 'friend_accept',
+            message: `@${myProfile.username} menerima permintaan pertemananmu.`
+          }]);
+          notifyUser("Permintaan pertemanan diterima. Sekarang kalian berteman.");
+        }
+      } else if (friendRelationState === 'accepted') {
+        // Hapus pertemanan
+        if (friendRelationRecordId) {
+          await db.from('friends').delete().eq('id', friendRelationRecordId);
+        }
+        notifyUser("Status pertemanan dihapus.");
       }
+
       await loadProfileSocialAndPosts(targetId);
     }
 
