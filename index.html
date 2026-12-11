@@ -117,11 +117,11 @@
 
   <div id="register-screen" class="overlay-screen">
     <h2 style="margin-bottom: 4px;">✨ Buat Karakter RP</h2>
-    <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">ID Telegram kamu terdeteksi otomatis dan terkunci untuk akun ini.</p>
+    <p id="reg-id-subtitle" style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">Masukkan ID Telegram kamu untuk menghubungkan akun ke bot.</p>
 
     <div class="card">
-      <label>ID Telegram (Otomatis)</label>
-      <input type="text" id="reg-tg-id" disabled style="opacity: 0.6;">
+      <label>ID Telegram</label>
+      <input type="number" id="reg-tg-id" placeholder="Contoh: 123456789">
 
       <label>Username In-App (tanpa spasi)</label>
       <input type="text" id="reg-username" placeholder="Contoh: kaito_phantom">
@@ -490,7 +490,7 @@
     }
 
     const tgUser = tg?.initDataUnsafe?.user;
-    const currentUserId = tgUser?.id || 88291044;
+    let currentUserId = tgUser?.id || Number(localStorage.getItem('rpverse_saved_id')) || null;
     let myProfile = null;
     let viewingProfileId = currentUserId;
     let currentStockPrice = 50;
@@ -554,8 +554,30 @@
       }, 6000);
     }
 
+    function showRegisterForm() {
+      const idInput = document.getElementById('reg-tg-id');
+      if (tgUser?.id) {
+        idInput.value = tgUser.id;
+        idInput.disabled = true;
+        idInput.style.opacity = '0.6';
+        document.getElementById('reg-id-subtitle').innerText = 'ID Telegram kamu terdeteksi otomatis dan terkunci untuk akun ini.';
+      } else {
+        idInput.disabled = false;
+        idInput.style.opacity = '1';
+      }
+      if (tgUser?.username) document.getElementById('reg-username').value = tgUser.username;
+      if (tgUser?.first_name) document.getElementById('reg-fullname').value = tgUser.first_name;
+      document.getElementById('register-screen').classList.add('active');
+    }
+
     async function initApp() {
       try {
+        if (!currentUserId) {
+          document.getElementById('loading-screen').style.display = 'none';
+          showRegisterForm();
+          return;
+        }
+
         const { data, error } = await db
           .from('profiles')
           .select('*')
@@ -570,12 +592,10 @@
         document.getElementById('loading-screen').style.display = 'none';
 
         if (!data) {
-          document.getElementById('reg-tg-id').value = currentUserId;
-          if (tgUser?.username) document.getElementById('reg-username').value = tgUser.username;
-          if (tgUser?.first_name) document.getElementById('reg-fullname').value = tgUser.first_name;
-          document.getElementById('register-screen').classList.add('active');
+          showRegisterForm();
         } else {
           myProfile = data;
+          viewingProfileId = currentUserId;
           await checkDailyPenaltiesAndRobbery();
           updateUI();
           loadPosts();
@@ -588,6 +608,8 @@
     }
 
     async function registerCharacter() {
+      const inputId = Number(document.getElementById('reg-tg-id').value.trim());
+      const finalTgId = tgUser?.id || inputId;
       const username = document.getElementById('reg-username').value.trim().replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
       const fullname = document.getElementById('reg-fullname').value.trim();
       const nickname = document.getElementById('reg-nickname').value.trim() || fullname;
@@ -595,14 +617,32 @@
       const age = parseInt(document.getElementById('reg-age').value, 10);
       const pronouns = document.getElementById('reg-pronouns').value.trim() || 'They/Them';
 
+      if (!finalTgId || isNaN(finalTgId)) return notifyUser("ID Telegram wajib diisi dengan angka yang valid!");
       if (!username || !fullname) return notifyUser("Username dan Nama wajib diisi!");
       if (isNaN(age) || age < 17) return notifyUser("Umur karakter minimum adalah 17 tahun!");
 
       const btn = document.getElementById('btn-submit-register');
-      btn.disabled = true; btn.innerText = "Menyimpan...";
+      btn.disabled = true; btn.innerText = "Memeriksa & Menyimpan...";
+
+      currentUserId = finalTgId;
+      viewingProfileId = finalTgId;
+      localStorage.setItem('rpverse_saved_id', String(finalTgId));
+
+      // Jika ID sudah pernah terdaftar sebelumnya, langsung masuk ke akun tersebut
+      const existing = await db.from('profiles').select('*').eq('telegram_id', finalTgId).maybeSingle();
+      if (existing.data) {
+        myProfile = existing.data;
+        btn.disabled = false; btn.innerText = "🚀 Mulai Kehidupan RP";
+        document.getElementById('register-screen').classList.remove('active');
+        updateUI();
+        loadPosts();
+        loadNotifications();
+        startStockTicker();
+        return;
+      }
 
       const newChar = {
-        telegram_id: currentUserId,
+        telegram_id: finalTgId,
         username, fullname, nickname, role_type, pronouns, age,
         lore: 'Karakter baru di dunia RP Verse.',
         custom_decor: `<div style="background:rgba(124,93,250,0.15); border:1px solid #7c5dfa; padding:12px; border-radius:12px; text-align:center; font-size:12px;">✨ Halo, aku ${fullname}! Open for RP. ✨</div>`
