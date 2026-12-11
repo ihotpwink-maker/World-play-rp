@@ -1387,44 +1387,22 @@
     </div>
   </div>
 
-  <!-- REGISTER SCREEN -->
-  <div id="register-screen" class="auth-screen">
-    <div class="card" style="max-width:420px; width:100%; margin:0 auto;">
-      <h3 style="margin-bottom:4px;">Buat Karakter RP Baru</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Isi identitas karakter untuk masuk ke kota RP Verse.</p>
+  <!-- LOGIN SCREEN (TELEGRAM ID ONLY) -->
+  <div id="login-screen" class="auth-screen">
+    <div class="card" style="max-width:400px; width:100%; margin:0 auto; text-align:center;">
+      <div style="width:48px; height:48px; border-radius:14px; background:rgba(124,93,250,0.18); border:1px solid var(--accent); color:var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </div>
+      <h3 style="margin-bottom:4px;">Masuk ke RP Verse</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:16px;">Login hanya menggunakan ID Telegram kamu.</p>
 
-      <label>ID Telegram</label>
-      <input type="number" id="reg-tg-id" placeholder="Contoh: 123456789">
-
-      <label>Username (@)</label>
-      <input type="text" id="reg-username" placeholder="Contoh: aether_rp">
-
-      <label>Nama Panjang Karakter</label>
-      <input type="text" id="reg-fullname" placeholder="Contoh: Kaelen Vance">
-
-      <label>Nickname / Julukan</label>
-      <input type="text" id="reg-nickname" placeholder="Contoh: Kael">
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div>
-          <label>Tipe Karakter</label>
-          <select id="reg-role">
-            <option value="OC">OC</option>
-            <option value="Canon">Canon</option>
-            <option value="AU">AU</option>
-            <option value="Semi-Canon">Semi-Canon</option>
-          </select>
-        </div>
-        <div>
-          <label>Umur (Min. 17)</label>
-          <input type="number" id="reg-age" value="18" min="17" max="999">
-        </div>
+      <div style="text-align:left;">
+        <label>ID Telegram</label>
+        <input type="number" id="login-tg-id" placeholder="Masukkan ID Telegram (contoh: 123456789)" onkeydown="if(event.key==='Enter') loginWithTelegramId()">
       </div>
 
-      <label>Pronouns</label>
-      <input type="text" id="reg-pronouns" value="He/Him" placeholder="He/Him, She/Her, They/Them">
-
-      <button type="button" class="btn" id="btn-submit-register" style="width:100%; margin-top:6px;" onclick="registerCharacter()">Masuk ke Kota RP Verse</button>
+      <button type="button" class="btn" id="btn-submit-login" style="width:100%; margin-top:4px;" onclick="loginWithTelegramId()">Masuk</button>
+      <p style="font-size:11px; color:var(--muted); margin-top:10px;">ID Telegram yang belum terdaftar akan otomatis dibuatkan profil warga baru.</p>
     </div>
   </div>
 
@@ -1978,7 +1956,10 @@
     <div id="view-profile" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="switchTab('feed')">Kembali</button>
-        <button class="btn btn-sm" id="btn-toggle-edit-profile" onclick="toggleEditProfile()">Edit & Decor</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-sm btn-secondary" id="btn-logout-tg" onclick="logoutTelegramSession()">Ganti ID</button>
+          <button class="btn btn-sm" id="btn-toggle-edit-profile" onclick="toggleEditProfile()">Edit & Decor</button>
+        </div>
       </div>
 
       <div id="profile-display-mode">
@@ -3481,6 +3462,74 @@
       });
     }
 
+    async function authenticateTelegramId(tgId) {
+      const numericId = Number(tgId);
+      if (!numericId || numericId <= 0) return false;
+
+      const { data: existingProfile } = await db
+        .from('profiles')
+        .select('*')
+        .eq('id', numericId)
+        .maybeSingle();
+
+      if (existingProfile) {
+        currentUserId = numericId;
+        myProfile = existingProfile;
+        localStorage.setItem('rpverse_saved_id', currentUserId);
+        return true;
+      }
+
+      const isSameAsTgWebApp = tgUser && Number(tgUser.id) === numericId;
+      const defaultUsername = (isSameAsTgWebApp && tgUser.username)
+        ? tgUser.username.toLowerCase().replace(/[^a-z0-9_]/g, '_')
+        : `tg_${numericId}`;
+      const defaultFullname = (isSameAsTgWebApp && (tgUser.first_name || tgUser.last_name))
+        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
+        : `Warga #${numericId}`;
+      const defaultNickname = (isSameAsTgWebApp && tgUser.first_name)
+        ? tgUser.first_name
+        : `Warga ${String(numericId).slice(-4)}`;
+
+      const basePayload = {
+        id: numericId,
+        username: defaultUsername,
+        fullname: defaultFullname,
+        nickname: defaultNickname,
+        role_type: 'OC',
+        age: 18,
+        pronouns: 'They/Them',
+        lore: 'Warga baru di kota RP Verse.',
+        money: 50,
+        bank_balance: 0,
+        energy: 100,
+        sanity: 85,
+        health: 100,
+        happiness: 80,
+        strength: 5,
+        housing: 'homeless',
+        security_pct: 0,
+        job: 'unemployed'
+      };
+
+      let { data: createdProfile, error } = await db.from('profiles').insert([basePayload]).select().single();
+
+      if (error && error.message && error.message.toLowerCase().includes('username')) {
+        const retryRes = await db.from('profiles').insert([{ ...basePayload, username: `tg_${numericId}` }]).select().single();
+        createdProfile = retryRes.data;
+        error = retryRes.error;
+      }
+
+      if (error || !createdProfile) {
+        notifyUser("Gagal masuk dengan ID Telegram: " + (error?.message || 'Error database'));
+        return false;
+      }
+
+      currentUserId = numericId;
+      myProfile = createdProfile;
+      localStorage.setItem('rpverse_saved_id', currentUserId);
+      return true;
+    }
+
     async function initApp() {
       setupFeedPullToRefresh();
       const urlParams = new URLSearchParams(window.location.search);
@@ -3489,58 +3538,56 @@
       if (!currentUserId) {
         document.getElementById('loading-screen').classList.remove('active');
         document.getElementById('loading-screen').style.display = 'none';
-        document.getElementById('register-screen').classList.add('active');
+        document.getElementById('login-screen').classList.add('active');
         return;
       }
 
-      const { data: profile } = await db.from('profiles').select('*').eq('id', currentUserId).single();
+      const ok = await authenticateTelegramId(currentUserId);
       document.getElementById('loading-screen').classList.remove('active');
       document.getElementById('loading-screen').style.display = 'none';
 
-      if (profile) {
-        myProfile = profile;
-        localStorage.setItem('rpverse_saved_id', currentUserId);
+      if (ok && myProfile) {
         await refreshActiveStories();
         updateUI();
         loadPosts();
         startStockTicker();
       } else {
-        document.getElementById('reg-tg-id').value = currentUserId;
-        document.getElementById('register-screen').classList.add('active');
+        document.getElementById('login-tg-id').value = currentUserId || '';
+        document.getElementById('login-screen').classList.add('active');
       }
     }
 
-    async function registerCharacter() {
-      const btn = document.getElementById('btn-submit-register');
-      btn.disabled = true;
-      const inputId = Number(document.getElementById('reg-tg-id').value);
-      const username = document.getElementById('reg-username').value.trim().toLowerCase().replace(/\s+/g, '_');
-      const fullname = document.getElementById('reg-fullname').value.trim();
-      const nickname = document.getElementById('reg-nickname').value.trim();
-      const role_type = document.getElementById('reg-role').value;
-      const age = Math.max(17, Number(document.getElementById('reg-age').value) || 18);
-      const pronouns = document.getElementById('reg-pronouns').value.trim() || 'They/Them';
+    async function loginWithTelegramId() {
+      const btn = document.getElementById('btn-submit-login');
+      const inputId = Number(document.getElementById('login-tg-id').value.trim());
 
-      if (!inputId || !username || !fullname) {
-        btn.disabled = false;
-        return notifyUser("ID Telegram, Username, dan Nama Panjang wajib diisi!");
+      if (!inputId || inputId <= 0) {
+        return notifyUser("Masukkan ID Telegram yang valid!");
       }
 
-      const { data, error } = await db.from('profiles').insert([{
-        id: inputId, username, fullname, nickname: nickname || fullname, role_type, age, pronouns,
-        lore: 'Warga baru di kota RP Verse.', money: 50, bank_balance: 0, energy: 100, sanity: 85, health: 100, happiness: 80, strength: 5, housing: 'homeless', security_pct: 0, job: 'unemployed'
-      }]).select().single();
+      btn.disabled = true;
+      btn.innerText = 'Memproses...';
+
+      const ok = await authenticateTelegramId(inputId);
 
       btn.disabled = false;
-      if (error) return notifyUser("Gagal membuat karakter: " + error.message);
+      btn.innerText = 'Masuk';
 
-      currentUserId = inputId;
-      myProfile = data;
-      localStorage.setItem('rpverse_saved_id', currentUserId);
-      document.getElementById('register-screen').classList.remove('active');
+      if (!ok || !myProfile) return;
+
+      document.getElementById('login-screen').classList.remove('active');
+      await refreshActiveStories();
       updateUI();
       loadPosts();
       startStockTicker();
+    }
+
+    function logoutTelegramSession() {
+      localStorage.removeItem('rpverse_saved_id');
+      currentUserId = null;
+      myProfile = null;
+      document.getElementById('login-tg-id').value = '';
+      document.getElementById('login-screen').classList.add('active');
     }
 
     function updateUI() {
@@ -3809,6 +3856,7 @@
 
       const isMe = (targetId === currentUserId);
       document.getElementById('btn-toggle-edit-profile').style.display = isMe ? 'inline-block' : 'none';
+      document.getElementById('btn-logout-tg').style.display = isMe ? 'inline-block' : 'none';
       document.getElementById('upload-pp-hint').style.display = isMe ? 'block' : 'none';
       document.getElementById('upload-board-hint').style.display = isMe ? 'inline' : 'none';
       document.getElementById('other-player-actions').style.display = isMe ? 'none' : 'flex';
