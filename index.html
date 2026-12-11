@@ -29,18 +29,6 @@
     }
     .overlay-screen.active { display: block; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 90;
-      display: none; align-items: flex-end; justify-content: center; padding: 14px;
-    }
-    .modal-backdrop.active { display: flex; }
-    .modal-sheet {
-      background: var(--card); border: 1px solid #2e2e36; border-radius: 18px;
-      width: 100%; max-width: 480px; padding: 18px; margin-bottom: 10px;
-      animation: slideUp 0.2s ease;
-    }
-    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
     .loader-ring {
       width: 34px; height: 34px; border: 3px solid #2e2e36;
       border-top-color: var(--accent); border-radius: 50%;
@@ -62,7 +50,7 @@
     }
     .char-info { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .clickable-user { cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    .mini-pp { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; flex-shrink: 0; }
+    .mini-pp { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; overflow: hidden; flex-shrink: 0; }
 
     .name-badge-row {
       display: inline-flex;
@@ -184,15 +172,314 @@
     .post-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
     .post-author-area { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: linear-gradient(45deg, #7c5dfa, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
-    .post-media-img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid #2e2e36; }
+    .post-media-img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid #2e2e36; display: block; }
     .post-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); }
     .like-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; background: #151519; padding: 4px 10px; border-radius: 8px; border: 1px solid #2a2a32; }
+
+    /* Multi-image Grid Layout (Tweet Style) */
+    .media-grid {
+      display: grid;
+      gap: 4px;
+      margin-top: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2e2e36;
+    }
+    .media-grid.grid-2 { grid-template-columns: 1fr 1fr; height: 210px; }
+    .media-grid.grid-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 230px; }
+    .media-grid.grid-3 .grid-cell:first-child { grid-row: span 2; }
+    .media-grid.grid-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 240px; }
+    .grid-cell { position: relative; width: 100%; height: 100%; overflow: hidden; background: #141418; }
+    .grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .grid-more-badge {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.58);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: #fff;
+    }
+
+    /* Multi-image Slide / Carousel Layout */
+    .media-carousel-wrap {
+      position: relative;
+      margin-top: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2e2e36;
+      background: #141418;
+    }
+    .media-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .media-carousel-track::-webkit-scrollbar { display: none; }
+    .media-carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      position: relative;
+    }
+    .media-carousel-slide img {
+      width: 100%;
+      max-height: 320px;
+      min-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+    .carousel-counter-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(18, 18, 20, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 0;
+      background: #16161b;
+    }
+    .carousel-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3f3f4a;
+      transition: all 0.2s;
+    }
+    .carousel-dot.active {
+      background: var(--accent);
+      width: 14px;
+      border-radius: 4px;
+    }
+
+    /* Tweet-like Create Page */
+    .create-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #26262e;
+    }
+    .mode-switch-pill {
+      display: inline-flex;
+      background: #1a1a20;
+      border: 1px solid #2e2e36;
+      border-radius: 20px;
+      padding: 3px;
+    }
+    .mode-switch-btn {
+      padding: 5px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .mode-switch-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .tweet-composer-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .tweet-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+      padding: 4px 0;
+      margin: 0;
+      min-height: 110px;
+    }
+    .tweet-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid #26262e;
+    }
+    .layout-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1a1a20;
+      border: 1px solid #2e2e36;
+      padding: 7px 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .remove-img-chip {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    /* IG Story Composer & Viewer */
+    .ig-story-stage {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid #2e2e36;
+      background: linear-gradient(135deg, #4f46e5, #7c5dfa, #ec4899);
+      user-select: none;
+    }
+    .ig-story-stage img.story-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .ig-story-text-overlay {
+      position: relative;
+      z-index: 2;
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .ig-text-dark-pill { background: rgba(15, 15, 20, 0.75); color: #fff; backdrop-filter: blur(4px); }
+    .ig-text-light-pill { background: rgba(255, 255, 255, 0.92); color: #121214; }
+    .ig-text-clean { color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+
+    .ig-bg-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .ig-bg-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #2e2e36;
+      cursor: pointer;
+    }
+    .ig-bg-dot.active { border-color: #fff; transform: scale(1.12); }
+
+    /* IG Fullscreen Story Viewer */
+    .ig-viewer-overlay {
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ig-viewer-overlay.active { display: flex; }
+    .ig-progress-bars {
+      display: flex;
+      gap: 4px;
+      padding: 10px 12px 6px;
+      z-index: 10;
+    }
+    .ig-progress-seg {
+      flex: 1;
+      height: 2.5px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .ig-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+    }
+    .ig-viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px 10px;
+      z-index: 10;
+    }
+    .ig-viewer-canvas {
+      flex: 1;
+      position: relative;
+      margin: 0 8px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #312e81, #7c5dfa, #be185d);
+    }
+    .ig-viewer-canvas img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .ig-tap-left, .ig-tap-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 5;
+    }
+    .ig-tap-left { left: 0; width: 35%; }
+    .ig-tap-right { right: 0; width: 65%; }
+    .ig-viewer-footer {
+      padding: 10px 12px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      z-index: 10;
+    }
 
     .btn { background: var(--accent); color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; width: 100%; cursor: pointer; margin-top: 8px; font-size: 13px; }
     .btn:active { transform: scale(0.98); }
     .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .btn-secondary { background: #26262e; color: var(--text); border: 1px solid #353540; }
     .btn-sm { padding: 6px 12px; font-size: 11px; width: auto; margin-top: 0; }
+    .btn-pill { border-radius: 20px; padding: 7px 16px; font-size: 12px; width: auto; margin-top: 0; }
     .btn-pink { background: #ec4899; color: white; }
     .btn-green { background: #10b981; color: white; }
     .btn-danger { background: #ef4444; color: white; }
@@ -419,70 +706,54 @@
     </div>
   </div>
 
-  <div id="post-composer-modal" class="modal-backdrop" onclick="if(event.target===this) closePostModal()">
-    <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong style="font-size:15px;">Buat Postingan Baru</strong>
-        <button type="button" class="back-btn" onclick="closePostModal()">Tutup</button>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
-        <select id="new-post-type" style="margin:0; width:auto; flex:1;" onchange="togglePostMediaInput()">
-          <option value="blog">Blog (Text)</option>
-          <option value="media">Media</option>
-          <option value="story">Story (24 Jam)</option>
-        </select>
-        <button type="button" class="btn btn-sm btn-secondary" onclick="insertHashtagTopic()" title="Tambah # Topik" style="font-weight:800; color:#c4b5fd;"># Topik</button>
-        <button type="button" id="btn-pick-post-media" class="btn btn-sm btn-secondary" style="display:none;" onclick="document.getElementById('input-post-media-file').click()">Gambar</button>
-      </div>
-      <input type="file" id="input-post-media-file" accept="image/*" style="display:none;" onchange="handlePostMediaSelect(event)">
-      <div id="post-media-preview-label" style="display:none; font-size:11px; color:var(--accent); margin-bottom:6px;"></div>
-
-      <textarea id="new-post-content" rows="3" placeholder="Tulis updates atau pencet # Topik untuk bikin topik..."></textarea>
-      <button class="btn" onclick="createPost()">Posting Sekarang</button>
-    </div>
-  </div>
-
-  <div id="story-viewer-modal" class="overlay-screen" style="z-index: 110; background: #0b0b0d;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <div style="display:flex; align-items:center; gap:10px;" id="story-viewer-author" onclick="closeStoryViewerAndOpenProfile()">
-        <div class="avatar" id="story-viewer-avatar">?</div>
-        <div>
-          <strong id="story-viewer-name" style="font-size:14px;">Nama</strong>
-          <div id="story-viewer-time" style="font-size:11px; color:var(--muted);">Baru saja</div>
+  <!-- INSTAGRAM STYLE FULLSCREEN STORY VIEWER -->
+  <div id="story-viewer-modal" class="ig-viewer-overlay">
+    <div>
+      <div class="ig-progress-bars" id="ig-progress-bars"></div>
+      <div class="ig-viewer-header">
+        <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="closeStoryViewerAndOpenProfile()">
+          <div class="mini-pp" id="story-viewer-avatar">?</div>
+          <div>
+            <strong id="story-viewer-name" style="font-size:13px; color:#fff;">Nama</strong>
+            <div id="story-viewer-time" style="font-size:10px; color:rgba(255,255,255,0.75);">Baru saja</div>
+          </div>
         </div>
+        <button type="button" onclick="closeStoryViewer()" style="background:none; border:none; color:#fff; font-size:24px; line-height:1; cursor:pointer; padding:4px 8px;">&times;</button>
       </div>
-      <button class="back-btn" onclick="closeStoryViewer()">Tutup</button>
     </div>
 
-    <div id="story-viewer-body" class="card" style="min-height: 60vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+    <div class="ig-viewer-canvas" id="ig-viewer-canvas" onmousedown="pauseStoryTimer()" onmouseup="resumeStoryTimer()" ontouchstart="pauseStoryTimer()" ontouchend="resumeStoryTimer()">
+      <div class="ig-tap-left" onclick="stepStory(-1)"></div>
+      <div class="ig-tap-right" onclick="stepStory(1)"></div>
+      <div id="ig-viewer-content-layer" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; padding:20px;"></div>
     </div>
 
-    <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="btn btn-secondary" id="btn-story-prev" onclick="stepStory(-1)">Sebelumnya</button>
-      <button class="btn" id="btn-story-next" onclick="stepStory(1)">Berikutnya</button>
+    <div class="ig-viewer-footer" id="ig-viewer-footer">
+      <input type="text" id="ig-story-reply-input" placeholder="Kirim pesan ke story ini..." style="margin:0; flex:1; border-radius:20px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); color:#fff;">
+      <button type="button" class="btn btn-pill" onclick="sendStoryReply()">Kirim</button>
     </div>
   </div>
 
+  <!-- STICKY TOP BAR (PP ON THE LEFT) -->
   <div class="top-sticky-wrapper" id="top-sticky-bar">
     <div class="status-header" id="main-status-header">
       <div class="char-info">
-        <div>
-          <div class="name-badge-row">
-            <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong>
-            <span class="badge" id="char-role">OC</span>
-          </div>
-          <div style="font-size: 10px; color: var(--muted); margin-top: 2px;" id="tg-id-display">@username • ID: -</div>
-        </div>
-
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="text-align: right; font-size: 10px;">
-            <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
-            <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
-          </div>
           <div class="clickable-user" onclick="openProfile(currentUserId)" title="Buka Profil & Edit Ava">
             <div class="mini-pp" id="header-mini-pp" style="border: 1.5px solid var(--accent);">?</div>
           </div>
+          <div>
+            <div class="name-badge-row">
+              <strong id="header-char-name" style="font-size: 13px;">Memuat...</strong>
+              <span class="badge" id="char-role">OC</span>
+            </div>
+            <div style="font-size: 10px; color: var(--muted); margin-top: 2px;" id="tg-id-display">@username • ID: -</div>
+          </div>
+        </div>
+
+        <div style="text-align: right; font-size: 10px;">
+          <div id="housing-label" style="font-weight:bold; color:#ef4444;">Homeless</div>
+          <div style="color: var(--muted);">Keamanan: <strong id="security-val" style="color:#fff;">0%</strong></div>
         </div>
       </div>
 
@@ -510,6 +781,7 @@
   </div>
 
   <div class="container">
+    <!-- FEED / UPDATES -->
     <div id="view-feed" class="view active">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
         <h3>Updates</h3>
@@ -530,7 +802,7 @@
         <p style="text-align:center; font-size:12px; color:var(--muted);">Memuat updates...</p>
       </div>
 
-      <button class="fab-post-btn" onclick="openPostModal('blog')" title="Buat Postingan">
+      <button class="fab-post-btn" onclick="openCreatePage('post')" title="Buat Postingan">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -538,6 +810,84 @@
       </button>
     </div>
 
+    <!-- DEDICATED CREATE PAGE (TWEET STYLE + GRID/SLIDE + IG STORY) -->
+    <div id="view-create-post" class="view">
+      <div class="create-topbar">
+        <button type="button" class="back-btn" onclick="closeCreatePage()">Batal</button>
+
+        <div class="mode-switch-pill">
+          <button type="button" class="mode-switch-btn active" id="mode-btn-post" onclick="switchCreateMode('post')">Post</button>
+          <button type="button" class="mode-switch-btn" id="mode-btn-story" onclick="switchCreateMode('story')">Story</button>
+        </div>
+
+        <button type="button" class="btn btn-pill" id="btn-submit-create" onclick="submitCreatePost()">Posting</button>
+      </div>
+
+      <!-- POST COMPOSER (TWEET STYLE) -->
+      <div id="composer-mode-post">
+        <div class="tweet-composer-row">
+          <div class="mini-pp" id="composer-user-pp" style="width:40px; height:40px;">?</div>
+          <div style="flex:1; min-width:0;">
+            <textarea id="tweet-post-content" class="tweet-textarea" placeholder="Apa yang terjadi di RP hari ini? Ketik # buat topik..."></textarea>
+
+            <!-- Grid vs Slide Selector (Visible when >= 2 images) -->
+            <div id="post-layout-toggle-bar" class="layout-toggle-bar" style="display:none;">
+              <span style="color:var(--muted); font-weight:600;">Tampilan Foto:</span>
+              <div class="mode-switch-pill" style="padding:2px;">
+                <button type="button" class="mode-switch-btn active" id="layout-btn-grid" onclick="setPostMediaLayout('grid')" style="padding:4px 12px; font-size:11px;">Grid</button>
+                <button type="button" class="mode-switch-btn" id="layout-btn-slide" onclick="setPostMediaLayout('slide')" style="padding:4px 12px; font-size:11px;">Slide</button>
+              </div>
+            </div>
+
+            <!-- Live Preview Container for Uploaded Images -->
+            <div id="composer-media-preview"></div>
+          </div>
+        </div>
+
+        <div class="tweet-toolbar">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="icon-btn" onclick="document.getElementById('input-tweet-images').click()" title="Tambah Foto (Bisa Banyak)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="insertHashtagTopic()" style="font-weight:800; color:#c4b5fd;"># Topik</button>
+          </div>
+          <span id="tweet-img-counter" style="font-size:11px; color:var(--muted);">0 / 6 foto</span>
+        </div>
+        <input type="file" id="input-tweet-images" accept="image/*" multiple style="display:none;" onchange="handleTweetImagesSelect(event)">
+      </div>
+
+      <!-- STORY COMPOSER (INSTAGRAM STYLE) -->
+      <div id="composer-mode-story" style="display:none;">
+        <div class="ig-story-stage" id="ig-story-preview-stage">
+          <img id="ig-story-preview-img" class="story-bg-img" style="display:none;" alt="Story">
+          <div id="ig-story-preview-text" class="ig-story-text-overlay ig-text-dark-pill" style="display:none;"></div>
+        </div>
+
+        <div class="ig-bg-dots" id="ig-bg-presets">
+          <div class="ig-bg-dot active" style="background:linear-gradient(135deg,#4f46e5,#7c5dfa,#ec4899);" onclick="selectStoryGradient('linear-gradient(135deg,#4f46e5,#7c5dfa,#ec4899)', this)"></div>
+          <div class="ig-bg-dot" style="background:linear-gradient(135deg,#0f172a,#1e293b,#334155);" onclick="selectStoryGradient('linear-gradient(135deg,#0f172a,#1e293b,#334155)', this)"></div>
+          <div class="ig-bg-dot" style="background:linear-gradient(135deg,#be123c,#e11d48,#fb7185);" onclick="selectStoryGradient('linear-gradient(135deg,#be123c,#e11d48,#fb7185)', this)"></div>
+          <div class="ig-bg-dot" style="background:linear-gradient(135deg,#047857,#10b981,#34d399);" onclick="selectStoryGradient('linear-gradient(135deg,#047857,#10b981,#34d399)', this)"></div>
+          <div class="ig-bg-dot" style="background:linear-gradient(135deg,#b45309,#f59e0b,#fbbf24);" onclick="selectStoryGradient('linear-gradient(135deg,#b45309,#f59e0b,#fbbf24)', this)"></div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px; justify-content:center;">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('input-ig-story-img').click()">Pilih Foto</button>
+          <button type="button" id="btn-clear-story-img" class="btn btn-sm btn-danger" style="display:none;" onclick="clearStoryImage()">Hapus Foto</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cycleStoryTextStyle()">Gaya Teks</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cycleStoryTextPos()">Posisi</button>
+        </div>
+        <input type="file" id="input-ig-story-img" accept="image/*" style="display:none;" onchange="handleIgStoryImageSelect(event)">
+
+        <textarea id="ig-story-caption-input" rows="2" placeholder="Ketik teks di story (otomatis muncul di kanvas)..." oninput="updateStoryPreviewText()" style="margin-bottom:4px;"></textarea>
+      </div>
+    </div>
+
+    <!-- SEARCH PAGE -->
     <div id="view-search" class="view">
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
         <input type="text" id="search-topic-input" placeholder="Cari #topik atau kata kunci..." style="margin:0; flex:1;" oninput="handleSearchInput()">
@@ -550,6 +900,7 @@
       <div id="search-results-container"></div>
     </div>
 
+    <!-- ROOMCHAT -->
     <div id="view-chat" class="view">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
         <h3>Roomchat</h3>
@@ -565,6 +916,7 @@
       </div>
     </div>
 
+    <!-- PERSONAL CHAT ROOM -->
     <div id="view-chat-room" class="view">
       <div class="subpage-header">
         <div style="display:flex; align-items:center; gap:10px;">
@@ -592,6 +944,7 @@
       </div>
     </div>
 
+    <!-- KOTA -->
     <div id="view-city" class="view">
       <div class="pill-tabs">
         <div class="pill-tab active" onclick="switchCitySub('work', this)">Kerja & Gym</div>
@@ -736,6 +1089,7 @@
       </div>
     </div>
 
+    <!-- LOWONGAN KERJA -->
     <div id="view-jobs" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="switchTab('city')">Kembali</button>
@@ -750,6 +1104,7 @@
       <div id="job-listings-container"></div>
     </div>
 
+    <!-- INTERAKSI -->
     <div id="view-notif" class="view">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
         <h3>Interaksi & Hubungan</h3>
@@ -764,6 +1119,7 @@
       </div>
     </div>
 
+    <!-- PROFIL -->
     <div id="view-profile" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="switchTab('feed')">Kembali</button>
@@ -872,6 +1228,7 @@
       </div>
     </div>
 
+    <!-- CONNECTIONS -->
     <div id="view-connections" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="openProfile(viewingProfileId)">Kembali ke Profil</button>
@@ -889,6 +1246,7 @@
       </div>
     </div>
 
+    <!-- PROFILE POSTS -->
     <div id="view-profile-posts" class="view">
       <div class="subpage-header">
         <button class="back-btn" onclick="openProfile(viewingProfileId)">Kembali ke Profil</button>
@@ -967,21 +1325,32 @@
     let cachedFollowingIds = [];
     let cachedProfilePosts = [];
     let cachedFeedPosts = [];
-    let selectedPostMediaDataUrl = null;
 
-    // Active Stories Map: { [authorId]: Array<StoryPost> }
+    // Composer States (Tweet + Grid/Slide + IG Story)
+    let activeCreateMode = 'post';
+    let selectedPostImages = [];
+    let postMediaLayout = 'grid'; // 'grid' | 'slide'
+    let igStoryImage = null;
+    let igStoryBg = 'linear-gradient(135deg,#4f46e5,#7c5dfa,#ec4899)';
+    let igStoryTextStyle = 'ig-text-dark-pill'; // 'ig-text-dark-pill' | 'ig-text-light-pill' | 'ig-text-clean'
+    let igStoryTextPos = 'center'; // 'center' | 'top' | 'bottom'
+
+    // Active Stories Map & IG Viewer State
     let activeStoriesMap = {};
     let storyProfilesMap = {};
     let viewerStoriesList = [];
     let viewerStoryIndex = 0;
     let viewerAuthorId = null;
+    let storyAutoTimer = null;
+    let storyRemainingMs = 5000;
+    let storyTimerStartedAt = 0;
 
     // Chat Room State
     let activeChatPartnerId = null;
     let activeChatPartnerData = null;
     let chatPollingTimer = null;
 
-    // Status relasi pertemanan antara currentUserId dan viewingProfileId
+    // Status relasi pertemanan
     let friendRelationState = 'none';
     let friendRelationRecordId = null;
 
@@ -1008,11 +1377,346 @@
     }
 
     function insertHashtagTopic() {
-      const textarea = document.getElementById('new-post-content');
+      const textarea = document.getElementById('tweet-post-content');
       const val = textarea.value;
       const needsSpace = val.length > 0 && !/\s$/.test(val);
       textarea.value = val + (needsSpace ? ' #' : '#');
       textarea.focus();
+    }
+
+    // ==========================================
+    // MULTI-IMAGE PARSER & RENDERER (GRID / SLIDE)
+    // ==========================================
+    function parsePostMedia(mediaUrl) {
+      if (!mediaUrl) return null;
+      if (mediaUrl.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(mediaUrl);
+          if (parsed && Array.isArray(parsed.items)) {
+            return { layout: parsed.layout || 'grid', items: parsed.items };
+          }
+        } catch (e) {}
+      }
+      return { layout: 'single', items: [mediaUrl] };
+    }
+
+    function renderPostMediaHtml(mediaUrl, uniqueId) {
+      const parsed = parsePostMedia(mediaUrl);
+      if (!parsed || parsed.items.length === 0) return '';
+
+      const items = parsed.items;
+      if (items.length === 1) {
+        return `<img src="${items[0]}" class="post-media-img" alt="Media">`;
+      }
+
+      if (parsed.layout === 'slide') {
+        const slidesHtml = items.map((src, idx) => `
+          <div class="media-carousel-slide">
+            <img src="${src}" alt="Slide ${idx + 1}">
+            <span class="carousel-counter-pill">${idx + 1} / ${items.length}</span>
+          </div>
+        `).join('');
+
+        const dotsHtml = items.map((_, idx) => `
+          <span class="carousel-dot ${idx === 0 ? 'active' : ''}" id="cdot-${uniqueId}-${idx}"></span>
+        `).join('');
+
+        return `
+          <div class="media-carousel-wrap">
+            <div class="media-carousel-track" onscroll="handleCarouselScroll(this, '${uniqueId}', ${items.length})">
+              ${slidesHtml}
+            </div>
+            <div class="carousel-dots">${dotsHtml}</div>
+          </div>
+        `;
+      }
+
+      // Grid Layout (Tweet Style)
+      const count = items.length;
+      const gridClass = count === 2 ? 'grid-2' : (count === 3 ? 'grid-3' : 'grid-4');
+      const displayItems = items.slice(0, 4);
+      const cellsHtml = displayItems.map((src, idx) => {
+        const extraOverlay = (idx === 3 && count > 4)
+          ? `<div class="grid-more-badge">+${count - 4}</div>`
+          : '';
+        return `<div class="grid-cell"><img src="${src}" alt="Media">${extraOverlay}</div>`;
+      }).join('');
+
+      return `<div class="media-grid ${gridClass}">${cellsHtml}</div>`;
+    }
+
+    function handleCarouselScroll(trackEl, uniqueId, total) {
+      if (!trackEl || !trackEl.clientWidth) return;
+      const activeIdx = Math.round(trackEl.scrollLeft / trackEl.clientWidth);
+      for (let i = 0; i < total; i++) {
+        const dot = document.getElementById(`cdot-${uniqueId}-${i}`);
+        if (dot) {
+          if (i === activeIdx) dot.classList.add('active');
+          else dot.classList.remove('active');
+        }
+      }
+    }
+
+    // ==========================================
+    // DEDICATED CREATE PAGE (POST + IG STORY)
+    // ==========================================
+    function openCreatePage(defaultMode = 'post') {
+      selectedPostImages = [];
+      postMediaLayout = 'grid';
+      document.getElementById('tweet-post-content').value = '';
+      document.getElementById('input-tweet-images').value = '';
+      renderComposerMediaPreview();
+
+      igStoryImage = null;
+      igStoryBg = 'linear-gradient(135deg,#4f46e5,#7c5dfa,#ec4899)';
+      igStoryTextStyle = 'ig-text-dark-pill';
+      igStoryTextPos = 'center';
+      document.getElementById('ig-story-caption-input').value = '';
+      document.getElementById('input-ig-story-img').value = '';
+      updateStoryComposerStage();
+
+      const compPp = document.getElementById('composer-user-pp');
+      if (myProfile?.avatar_url) {
+        compPp.innerHTML = `<img src="${myProfile.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`;
+      } else if (myProfile?.fullname) {
+        compPp.innerText = myProfile.fullname.charAt(0).toUpperCase();
+      }
+
+      switchCreateMode(defaultMode);
+      switchTab('create-post');
+    }
+
+    function closeCreatePage() {
+      switchTab('feed');
+    }
+
+    function switchCreateMode(mode) {
+      activeCreateMode = mode;
+      document.getElementById('mode-btn-post').classList.toggle('active', mode === 'post');
+      document.getElementById('mode-btn-story').classList.toggle('active', mode === 'story');
+
+      document.getElementById('composer-mode-post').style.display = mode === 'post' ? 'block' : 'none';
+      document.getElementById('composer-mode-story').style.display = mode === 'story' ? 'block' : 'none';
+      document.getElementById('btn-submit-create').innerText = mode === 'story' ? 'Bagikan Story' : 'Posting';
+    }
+
+    function handleTweetImagesSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const remainingSlots = 6 - selectedPostImages.length;
+      if (remainingSlots <= 0) {
+        notifyUser("Maksimal 6 foto per postingan.");
+        return;
+      }
+
+      const toProcess = files.slice(0, remainingSlots);
+      toProcess.forEach(file => {
+        compressAndProcessImage(file, 560, (dataUrl) => {
+          selectedPostImages.push(dataUrl);
+          renderComposerMediaPreview();
+        });
+      });
+      event.target.value = '';
+    }
+
+    function removeSelectedPostImage(idx) {
+      selectedPostImages.splice(idx, 1);
+      renderComposerMediaPreview();
+    }
+
+    function setPostMediaLayout(layout) {
+      postMediaLayout = layout;
+      document.getElementById('layout-btn-grid').classList.toggle('active', layout === 'grid');
+      document.getElementById('layout-btn-slide').classList.toggle('active', layout === 'slide');
+      renderComposerMediaPreview();
+    }
+
+    function renderComposerMediaPreview() {
+      const container = document.getElementById('composer-media-preview');
+      const toggleBar = document.getElementById('post-layout-toggle-bar');
+      const counterEl = document.getElementById('tweet-img-counter');
+
+      counterEl.innerText = `${selectedPostImages.length} / 6 foto`;
+
+      if (selectedPostImages.length === 0) {
+        toggleBar.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      toggleBar.style.display = selectedPostImages.length >= 2 ? 'flex' : 'none';
+
+      if (selectedPostImages.length === 1) {
+        container.innerHTML = `
+          <div style="position:relative; margin-top:8px;">
+            <button type="button" class="remove-img-chip" onclick="removeSelectedPostImage(0)">&times;</button>
+            <img src="${selectedPostImages[0]}" class="post-media-img" alt="Preview">
+          </div>
+        `;
+        return;
+      }
+
+      if (postMediaLayout === 'slide') {
+        const slides = selectedPostImages.map((src, idx) => `
+          <div class="media-carousel-slide">
+            <button type="button" class="remove-img-chip" style="right:auto; left:8px;" onclick="removeSelectedPostImage(${idx})">&times;</button>
+            <img src="${src}" alt="Slide ${idx + 1}">
+            <span class="carousel-counter-pill">${idx + 1} / ${selectedPostImages.length}</span>
+          </div>
+        `).join('');
+        container.innerHTML = `
+          <div class="media-carousel-wrap">
+            <div class="media-carousel-track">${slides}</div>
+          </div>
+        `;
+      } else {
+        const gridClass = selectedPostImages.length === 2 ? 'grid-2' : (selectedPostImages.length === 3 ? 'grid-3' : 'grid-4');
+        const cells = selectedPostImages.map((src, idx) => `
+          <div class="grid-cell">
+            <button type="button" class="remove-img-chip" onclick="removeSelectedPostImage(${idx})">&times;</button>
+            <img src="${src}" alt="Grid ${idx + 1}">
+          </div>
+        `).join('');
+        container.innerHTML = `<div class="media-grid ${gridClass}" style="height:auto; min-height:200px;">${cells}</div>`;
+      }
+    }
+
+    // IG Story Composer Helpers
+    function selectStoryGradient(gradientCss, el) {
+      igStoryBg = gradientCss;
+      document.querySelectorAll('.ig-bg-dot').forEach(d => d.classList.remove('active'));
+      if (el) el.classList.add('active');
+      updateStoryComposerStage();
+    }
+
+    function handleIgStoryImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressAndProcessImage(file, 680, (dataUrl) => {
+        igStoryImage = dataUrl;
+        updateStoryComposerStage();
+      });
+    }
+
+    function clearStoryImage() {
+      igStoryImage = null;
+      document.getElementById('input-ig-story-img').value = '';
+      updateStoryComposerStage();
+    }
+
+    function cycleStoryTextStyle() {
+      const styles = ['ig-text-dark-pill', 'ig-text-light-pill', 'ig-text-clean'];
+      const next = styles[(styles.indexOf(igStoryTextStyle) + 1) % styles.length];
+      igStoryTextStyle = next;
+      updateStoryComposerStage();
+    }
+
+    function cycleStoryTextPos() {
+      const positions = ['center', 'bottom', 'top'];
+      igStoryTextPos = positions[(positions.indexOf(igStoryTextPos) + 1) % positions.length];
+      updateStoryComposerStage();
+    }
+
+    function updateStoryPreviewText() {
+      updateStoryComposerStage();
+    }
+
+    function updateStoryComposerStage() {
+      const stage = document.getElementById('ig-story-preview-stage');
+      const imgEl = document.getElementById('ig-story-preview-img');
+      const txtEl = document.getElementById('ig-story-preview-text');
+      const clearBtn = document.getElementById('btn-clear-story-img');
+      const caption = document.getElementById('ig-story-caption-input').value;
+
+      stage.style.background = igStoryBg;
+      stage.style.justifyContent = igStoryTextPos === 'top' ? 'flex-start' : (igStoryTextPos === 'bottom' ? 'flex-end' : 'center');
+      stage.style.padding = '24px 14px';
+
+      if (igStoryImage) {
+        imgEl.src = igStoryImage;
+        imgEl.style.display = 'block';
+        clearBtn.style.display = 'inline-block';
+      } else {
+        imgEl.style.display = 'none';
+        clearBtn.style.display = 'none';
+      }
+
+      if (caption.trim()) {
+        txtEl.innerText = caption;
+        txtEl.className = `ig-story-text-overlay ${igStoryTextStyle}`;
+        txtEl.style.display = 'block';
+      } else {
+        txtEl.style.display = 'none';
+      }
+    }
+
+    async function submitCreatePost() {
+      const btn = document.getElementById('btn-submit-create');
+      btn.disabled = true;
+
+      if (activeCreateMode === 'post') {
+        const content = document.getElementById('tweet-post-content').value.trim();
+        if (!content && selectedPostImages.length === 0) {
+          btn.disabled = false;
+          return notifyUser("Tulis teks atau pilih foto terlebih dahulu.");
+        }
+
+        const postType = selectedPostImages.length > 0 ? 'media' : 'blog';
+        let mediaPayload = null;
+        if (selectedPostImages.length === 1) {
+          mediaPayload = selectedPostImages[0];
+        } else if (selectedPostImages.length > 1) {
+          mediaPayload = JSON.stringify({
+            layout: postMediaLayout,
+            items: selectedPostImages
+          });
+        }
+
+        const { error } = await db.from('posts').insert([{
+          author_id: currentUserId,
+          content: content,
+          post_type: postType,
+          media_url: mediaPayload,
+          is_archived: false
+        }]);
+
+        btn.disabled = false;
+        if (error) return notifyUser("Gagal posting: " + error.message);
+
+        closeCreatePage();
+        await loadPosts();
+      } else {
+        // IG Story Mode
+        const caption = document.getElementById('ig-story-caption-input').value.trim();
+        if (!caption && !igStoryImage) {
+          btn.disabled = false;
+          return notifyUser("Tambahkan foto atau teks untuk Story!");
+        }
+
+        const storyPayload = JSON.stringify({
+          isStoryCard: true,
+          image: igStoryImage,
+          bg: igStoryBg,
+          pos: igStoryTextPos,
+          textStyle: igStoryTextStyle
+        });
+
+        const { error } = await db.from('posts').insert([{
+          author_id: currentUserId,
+          content: caption,
+          post_type: 'story',
+          media_url: storyPayload,
+          is_archived: false
+        }]);
+
+        btn.disabled = false;
+        if (error) return notifyUser("Gagal mengunggah story: " + error.message);
+
+        await refreshActiveStories();
+        closeCreatePage();
+        await loadPosts();
+      }
     }
 
     // ==========================================
@@ -1145,7 +1849,7 @@
     function renderSearchResults() {
       const container = document.getElementById('search-results-container');
       const query = document.getElementById('search-topic-input').value.trim().toLowerCase();
-      const activePosts = cachedFeedPosts.filter(p => !p.is_archived);
+      const activePosts = cachedFeedPosts.filter(p => !p.is_archived && p.post_type !== 'story');
 
       let matched = activePosts;
       if (query) {
@@ -1169,7 +1873,7 @@
           ? `<img src="${author.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
           : author.fullname.charAt(0).toUpperCase();
         const typeLabel = (post.post_type || 'blog').toUpperCase();
-        const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
+        const mediaHtml = renderPostMediaHtml(post.media_url, `srch-${post.id}`);
         const ringClass = hasActiveStory(post.author_id) ? 'story-ring-active' : '';
 
         container.innerHTML += `
@@ -1650,79 +2354,8 @@
     }
 
     // ==========================================
-    // POST COMPOSER MODAL (+ BUTTON) & STORIES
+    // INSTAGRAM-STYLE STORIES SYSTEM
     // ==========================================
-    function openPostModal(defaultType = 'blog') {
-      document.getElementById('new-post-type').value = defaultType;
-      document.getElementById('new-post-content').value = '';
-      selectedPostMediaDataUrl = null;
-      document.getElementById('post-media-preview-label').style.display = 'none';
-      togglePostMediaInput();
-      document.getElementById('post-composer-modal').classList.add('active');
-    }
-
-    function closePostModal() {
-      document.getElementById('post-composer-modal').classList.remove('active');
-    }
-
-    function togglePostMediaInput() {
-      const pType = document.getElementById('new-post-type').value;
-      const btnPick = document.getElementById('btn-pick-post-media');
-      const label = document.getElementById('post-media-preview-label');
-      if (pType === 'media' || pType === 'story') {
-        btnPick.style.display = 'inline-block';
-      } else {
-        btnPick.style.display = 'none';
-        selectedPostMediaDataUrl = null;
-        label.style.display = 'none';
-      }
-    }
-
-    function handlePostMediaSelect(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      compressAndProcessImage(file, 640, (dataUrl) => {
-        selectedPostMediaDataUrl = dataUrl;
-        const label = document.getElementById('post-media-preview-label');
-        label.innerText = `Gambar terlampir: ${file.name}`;
-        label.style.display = 'block';
-      });
-    }
-
-    async function createPost() {
-      const content = document.getElementById('new-post-content').value.trim();
-      const postType = document.getElementById('new-post-type').value;
-      if (!content && !selectedPostMediaDataUrl) return notifyUser("Tulis teks atau pilih gambar terlebih dahulu.");
-
-      const mediaPayload = selectedPostMediaDataUrl;
-      closePostModal();
-
-      const { error } = await db.from('posts').insert([{
-        author_id: currentUserId,
-        content: content,
-        post_type: postType,
-        media_url: mediaPayload,
-        is_archived: false
-      }]);
-
-      if (error) {
-        return notifyUser("Gagal posting: " + error.message);
-      }
-
-      await refreshActiveStories();
-      await loadPosts();
-      if (document.getElementById('view-search').classList.contains('active')) {
-        renderSearchSuggestions();
-        renderSearchResults();
-      }
-      if (document.getElementById('view-chat').classList.contains('active')) {
-        loadRoomchat();
-      }
-      if (document.getElementById('view-profile').classList.contains('active') && Number(viewingProfileId) === Number(currentUserId)) {
-        openProfile(currentUserId);
-      }
-    }
-
     async function refreshActiveStories() {
       const cutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const { data } = await db
@@ -1753,17 +2386,31 @@
       viewerAuthorId = aid;
       viewerStoriesList = stories;
       viewerStoryIndex = 0;
-      renderCurrentStorySlide();
+
+      const footer = document.getElementById('ig-viewer-footer');
+      footer.style.display = (aid === Number(currentUserId)) ? 'none' : 'flex';
+      document.getElementById('ig-story-reply-input').value = '';
+
       document.getElementById('story-viewer-modal').classList.add('active');
+      renderCurrentStorySlide();
+    }
+
+    function formatRelativeTime(isoStr) {
+      const diffMins = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 60000));
+      if (diffMins < 1) return 'Baru saja';
+      if (diffMins < 60) return `${diffMins}m lalu`;
+      const hrs = Math.floor(diffMins / 60);
+      return `${hrs}j lalu`;
     }
 
     function renderCurrentStorySlide() {
+      clearTimeout(storyAutoTimer);
       const story = viewerStoriesList[viewerStoryIndex];
       if (!story) return closeStoryViewer();
 
       const author = storyProfilesMap[viewerAuthorId] || (viewerAuthorId === Number(currentUserId) ? myProfile : { fullname: 'Karakter', username: 'user' });
-      document.getElementById('story-viewer-name').innerText = `${author.fullname} (${viewerStoryIndex + 1}/${viewerStoriesList.length})`;
-      document.getElementById('story-viewer-time').innerText = new Date(story.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('story-viewer-name').innerText = author.fullname;
+      document.getElementById('story-viewer-time').innerText = formatRelativeTime(story.created_at);
 
       const avBox = document.getElementById('story-viewer-avatar');
       if (author.avatar_url) {
@@ -1772,23 +2419,97 @@
         avBox.innerText = (author.fullname || '?').charAt(0).toUpperCase();
       }
 
-      const body = document.getElementById('story-viewer-body');
-      let html = '';
-      if (story.media_url) {
-        html += `<img src="${story.media_url}" style="width:100%; max-height:46vh; object-fit:contain; border-radius:12px; margin-bottom:12px;">`;
+      // Render segmented IG progress bars
+      const barsWrap = document.getElementById('ig-progress-bars');
+      barsWrap.innerHTML = viewerStoriesList.map((_, idx) => {
+        const initialWidth = idx < viewerStoryIndex ? '100%' : '0%';
+        return `<div class="ig-progress-seg"><div class="ig-progress-fill" id="ig-pfill-${idx}" style="width:${initialWidth};"></div></div>`;
+      }).join('');
+
+      // Render IG Story content (supports new IG card JSON & legacy stories)
+      const canvas = document.getElementById('ig-viewer-canvas');
+      const layer = document.getElementById('ig-viewer-content-layer');
+      let storyData = {
+        image: story.media_url,
+        bg: 'linear-gradient(135deg,#312e81,#7c5dfa,#be185d)',
+        pos: 'center',
+        textStyle: 'ig-text-dark-pill'
+      };
+
+      if (story.media_url && story.media_url.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(story.media_url);
+          if (parsed.isStoryCard) {
+            storyData = {
+              image: parsed.image || null,
+              bg: parsed.bg || storyData.bg,
+              pos: parsed.pos || 'center',
+              textStyle: parsed.textStyle || 'ig-text-dark-pill'
+            };
+          }
+        } catch (e) {}
+      }
+
+      canvas.style.background = storyData.bg;
+      layer.style.justifyContent = storyData.pos === 'top' ? 'flex-start' : (storyData.pos === 'bottom' ? 'flex-end' : 'center');
+      layer.style.padding = '28px 16px';
+
+      let layerHtml = '';
+      if (storyData.image) {
+        layerHtml += `<img src="${storyData.image}" alt="Story">`;
       }
       if (story.content) {
-        html += `<p style="font-size:15px; line-height:1.5; white-space:pre-line;">${formatContentWithTopics(story.content)}</p>`;
+        layerHtml += `<div class="ig-story-text-overlay ${storyData.textStyle}">${formatContentWithTopics(story.content)}</div>`;
       }
-      body.innerHTML = html;
+      layer.innerHTML = layerHtml;
 
-      document.getElementById('btn-story-prev').style.visibility = viewerStoryIndex > 0 ? 'visible' : 'hidden';
-      document.getElementById('btn-story-next').innerText = (viewerStoryIndex < viewerStoriesList.length - 1) ? 'Berikutnya' : 'Selesai';
+      // Start 5s IG progress animation
+      storyRemainingMs = 5000;
+      startStoryTimer(5000);
+    }
+
+    function startStoryTimer(durationMs) {
+      clearTimeout(storyAutoTimer);
+      storyTimerStartedAt = Date.now();
+      const fillEl = document.getElementById(`ig-pfill-${viewerStoryIndex}`);
+      if (fillEl) {
+        fillEl.style.transition = 'none';
+        void fillEl.offsetWidth;
+        fillEl.style.transition = `width ${durationMs}ms linear`;
+        fillEl.style.width = '100%';
+      }
+      storyAutoTimer = setTimeout(() => {
+        stepStory(1);
+      }, durationMs);
+    }
+
+    function pauseStoryTimer() {
+      if (!storyAutoTimer) return;
+      clearTimeout(storyAutoTimer);
+      storyAutoTimer = null;
+      const elapsed = Date.now() - storyTimerStartedAt;
+      storyRemainingMs = Math.max(300, storyRemainingMs - elapsed);
+      const fillEl = document.getElementById(`ig-pfill-${viewerStoryIndex}`);
+      if (fillEl) {
+        const computedWidth = window.getComputedStyle(fillEl).width;
+        fillEl.style.transition = 'none';
+        fillEl.style.width = computedWidth;
+      }
+    }
+
+    function resumeStoryTimer() {
+      if (storyAutoTimer) return;
+      startStoryTimer(storyRemainingMs);
     }
 
     function stepStory(delta) {
+      clearTimeout(storyAutoTimer);
       const nextIdx = viewerStoryIndex + delta;
-      if (nextIdx < 0) return;
+      if (nextIdx < 0) {
+        viewerStoryIndex = 0;
+        renderCurrentStorySlide();
+        return;
+      }
       if (nextIdx >= viewerStoriesList.length) {
         closeStoryViewer();
         return;
@@ -1798,6 +2519,8 @@
     }
 
     function closeStoryViewer() {
+      clearTimeout(storyAutoTimer);
+      storyAutoTimer = null;
       document.getElementById('story-viewer-modal').classList.remove('active');
     }
 
@@ -1807,6 +2530,26 @@
       if (target) openProfile(target);
     }
 
+    async function sendStoryReply() {
+      if (!viewerAuthorId || viewerAuthorId === Number(currentUserId)) return;
+      const input = document.getElementById('ig-story-reply-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      const { error } = await db.from('messages').insert([{
+        sender_id: currentUserId,
+        receiver_id: viewerAuthorId,
+        content: `[Balas Story] ${text}`
+      }]);
+
+      if (error) return notifyUser("Gagal membalas story: " + error.message);
+      notifyUser("Balasan story terkirim ke Roomchat.");
+    }
+
+    // ==========================================
+    // FEED POSTS & LIKES
+    // ==========================================
     async function loadPosts() {
       const container = document.getElementById('feed-posts-container');
       const { data, error } = await db
@@ -1821,7 +2564,7 @@
       }
 
       cachedFeedPosts = data;
-      const visiblePosts = data.filter(p => !p.is_archived);
+      const visiblePosts = data.filter(p => !p.is_archived && p.post_type !== 'story');
       if (visiblePosts.length === 0) {
         container.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--muted);">Belum ada updates. Tekan tanda + di kanan bawah untuk membuat postingan.</p>';
         return;
@@ -1834,7 +2577,7 @@
           ? `<img src="${author.avatar_url}" style="width:100%;height:100%;object-fit:cover;">`
           : author.fullname.charAt(0).toUpperCase();
         const typeLabel = (post.post_type || 'blog').toUpperCase();
-        const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
+        const mediaHtml = renderPostMediaHtml(post.media_url, `feed-${post.id}`);
         const ringClass = hasActiveStory(post.author_id) ? 'story-ring-active' : '';
 
         container.innerHTML += `
@@ -1939,11 +2682,11 @@
       const iHaveStory = hasActiveStory(currentUserId);
 
       let stripHtml = `
-        <div class="story-node" onclick="${iHaveStory ? `openStoryViewer(${currentUserId})` : `openPostModal('story')`}">
+        <div class="story-node" onclick="${iHaveStory ? `openStoryViewer(${currentUserId})` : `openCreatePage('story')`}">
           <div class="${iHaveStory ? 'story-ring-active' : 'story-ring-inactive'}">
             <div class="story-node-avatar">
               ${myAvatarHtml}
-              <div class="story-add-badge" onclick="event.stopPropagation(); openPostModal('story');">+</div>
+              <div class="story-add-badge" onclick="event.stopPropagation(); openCreatePage('story');">+</div>
             </div>
           </div>
           <div class="story-node-label">${iHaveStory ? 'Story Kamu' : 'Up Story'}</div>
@@ -2540,7 +3283,16 @@
       container.innerHTML = '';
       filtered.forEach(post => {
         const typeLabel = post.is_archived ? 'ARCHIVED' : (post.post_type || 'blog').toUpperCase();
-        const mediaHtml = post.media_url ? `<img src="${post.media_url}" class="post-media-img" alt="Media">` : '';
+        let mediaHtml = '';
+        if (post.post_type === 'story' && post.media_url && post.media_url.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(post.media_url);
+            if (parsed.image) mediaHtml = `<img src="${parsed.image}" class="post-media-img" alt="Story">`;
+          } catch (e) {}
+        } else {
+          mediaHtml = renderPostMediaHtml(post.media_url, `prof-${post.id}`);
+        }
+
         const archiveBtnHtml = isSelf
           ? `<button class="btn btn-sm btn-secondary" onclick="toggleArchivePost('${post.id}', ${!post.is_archived})">${post.is_archived ? 'Pulihkan' : 'Arsipkan'}</button>`
           : '';
@@ -2719,7 +3471,7 @@
             r += data[i]; g += data[i+1]; b += data[i+2]; count++;
           }
           const avgColor = `rgb(${Math.round(r/count)}, ${Math.round(g/count)}, ${Math.round(b/count)})`;
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           callback(dataUrl, avgColor);
         };
         img.src = e.target.result;
@@ -2765,10 +3517,11 @@
         tabName === 'profile-posts' ||
         tabName === 'chat' ||
         tabName === 'chat-room' ||
-        tabName === 'search'
+        tabName === 'search' ||
+        tabName === 'create-post'
       );
       document.getElementById('top-sticky-bar').style.display = hideTopHeader ? 'none' : 'block';
-      document.getElementById('main-bottom-nav').style.display = (tabName === 'search') ? 'none' : 'flex';
+      document.getElementById('main-bottom-nav').style.display = (tabName === 'search' || tabName === 'create-post') ? 'none' : 'flex';
 
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       let navTarget = tabName;
