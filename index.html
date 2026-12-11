@@ -3462,6 +3462,79 @@
       });
     }
 
+    const PROFILE_DEFAULTS = {
+      role_type: 'OC',
+      age: 18,
+      pronouns: 'They/Them',
+      lore: 'Warga baru di kota RP Verse.',
+      money: 50,
+      bank_balance: 0,
+      energy: 100,
+      sanity: 85,
+      health: 100,
+      happiness: 80,
+      strength: 5,
+      housing: 'homeless',
+      security_pct: 0,
+      job: 'unemployed',
+      stocks_owned: 0,
+      relationship_status: 'Single'
+    };
+
+    function applyProfileDefaults(prof) {
+      if (!prof) return null;
+      const merged = { ...PROFILE_DEFAULTS };
+      Object.keys(prof).forEach(k => {
+        if (prof[k] !== null && prof[k] !== undefined) merged[k] = prof[k];
+      });
+      return merged;
+    }
+
+    async function safeProfileInsert(payload) {
+      const cleanPayload = { ...payload };
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const res = await db.from('profiles').insert([cleanPayload]).select().single();
+        if (!res.error) {
+          return { data: applyProfileDefaults({ ...cleanPayload, ...res.data }), error: null };
+        }
+        const msg = res.error.message || '';
+        const colMatch = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)" of relation "profiles" does not exist/i);
+        if (colMatch && colMatch[1] in cleanPayload) {
+          delete cleanPayload[colMatch[1]];
+          continue;
+        }
+        if (msg.toLowerCase().includes('username') && cleanPayload.username !== `tg_${cleanPayload.id}`) {
+          cleanPayload.username = `tg_${cleanPayload.id}`;
+          continue;
+        }
+        return res;
+      }
+      return { data: null, error: { message: 'Gagal menyesuaikan skema kolom profiles.' } };
+    }
+
+    async function safeProfileUpdate(targetId, updates) {
+      const cleanUpdates = { ...updates };
+      for (let attempt = 0; attempt < 20; attempt++) {
+        if (Object.keys(cleanUpdates).length === 0) {
+          const fallback = applyProfileDefaults({ ...(targetId === currentUserId ? myProfile : {}), ...updates });
+          return { data: fallback, error: null };
+        }
+        const res = await db.from('profiles').update(cleanUpdates).eq('id', targetId).select().single();
+        if (!res.error) {
+          const base = targetId === currentUserId ? myProfile : {};
+          return { data: applyProfileDefaults({ ...base, ...updates, ...res.data }), error: null };
+        }
+        const msg = res.error.message || '';
+        const colMatch = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)" of relation "profiles" does not exist/i);
+        if (colMatch && colMatch[1] in cleanUpdates) {
+          delete cleanUpdates[colMatch[1]];
+          continue;
+        }
+        return res;
+      }
+      return { data: null, error: { message: 'Gagal memperbarui kolom profiles.' } };
+    }
+
     async function authenticateTelegramId(tgId) {
       const numericId = Number(tgId);
       if (!numericId || numericId <= 0) return false;
@@ -3474,7 +3547,7 @@
 
       if (existingProfile) {
         currentUserId = numericId;
-        myProfile = existingProfile;
+        myProfile = applyProfileDefaults(existingProfile);
         localStorage.setItem('rpverse_saved_id', currentUserId);
         return true;
       }
@@ -3495,29 +3568,10 @@
         username: defaultUsername,
         fullname: defaultFullname,
         nickname: defaultNickname,
-        role_type: 'OC',
-        age: 18,
-        pronouns: 'They/Them',
-        lore: 'Warga baru di kota RP Verse.',
-        money: 50,
-        bank_balance: 0,
-        energy: 100,
-        sanity: 85,
-        health: 100,
-        happiness: 80,
-        strength: 5,
-        housing: 'homeless',
-        security_pct: 0,
-        job: 'unemployed'
+        ...PROFILE_DEFAULTS
       };
 
-      let { data: createdProfile, error } = await db.from('profiles').insert([basePayload]).select().single();
-
-      if (error && error.message && error.message.toLowerCase().includes('username')) {
-        const retryRes = await db.from('profiles').insert([{ ...basePayload, username: `tg_${numericId}` }]).select().single();
-        createdProfile = retryRes.data;
-        error = retryRes.error;
-      }
+      const { data: createdProfile, error } = await safeProfileInsert(basePayload);
 
       if (error || !createdProfile) {
         notifyUser("Gagal masuk dengan ID Telegram: " + (error?.message || 'Error database'));
@@ -3645,7 +3699,7 @@
       if (updates.health !== undefined) updates.health = Math.max(0, Math.min(100, updates.health));
       if (updates.happiness !== undefined) updates.happiness = Math.max(0, Math.min(100, updates.happiness));
       if (updates.money !== undefined) updates.money = Math.max(0, updates.money);
-      const { data } = await db.from('profiles').update(updates).eq('id', currentUserId).select().single();
+      const { data } = await safeProfileUpdate(currentUserId, updates);
       if (data) { myProfile = data; updateUI(); }
     }
 
@@ -3861,8 +3915,9 @@
       document.getElementById('upload-board-hint').style.display = isMe ? 'inline' : 'none';
       document.getElementById('other-player-actions').style.display = isMe ? 'none' : 'flex';
 
-      const { data: prof } = await db.from('profiles').select('*').eq('id', targetId).single();
-      if (!prof) return;
+      const { data: rawProf } = await db.from('profiles').select('*').eq('id', targetId).single();
+      if (!rawProf) return;
+      const prof = applyProfileDefaults(rawProf);
       viewingProfileData = prof;
 
       const jobObj = ALL_JOBS.find(j => j.id === prof.job);
@@ -4180,7 +4235,7 @@
       const { data: partner } = await db.from('profiles').select('fullname').eq('id', partnerId).single();
       const partnerName = partner ? partner.fullname : 'Pasangan';
       await syncStats({ relationship_status: `${relType} dengan ${partnerName}`, partner_id: partnerId });
-      await db.from('profiles').update({ relationship_status: `${relType} dengan ${myProfile.fullname}`, partner_id: currentUserId }).eq('id', partnerId);
+      await safeProfileUpdate(partnerId, { relationship_status: `${relType} dengan ${myProfile.fullname}`, partner_id: currentUserId });
       await db.from('notifications').delete().eq('id', notifId);
       notifyUser(`Selamat! Status hubunganmu sekarang: ${relType} dengan ${partnerName}.`);
       loadNotifications();
