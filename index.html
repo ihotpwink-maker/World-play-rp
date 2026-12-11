@@ -471,7 +471,7 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://trgqjlldlhgcqsomujsea.supabase.co';
+    const SUPABASE_URL = 'https://trgqjldlghcqsomujsea.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_THjppo-Bwlnr-dYBgC0CZg_7SOydwtl';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -724,7 +724,6 @@
       if (el) el.classList.add('active');
     }
 
-    // ================= LOWONGAN KERJA PERSONAL (RESET 2 HARI) =================
     function getPersonalizedJobs() {
       const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
       const periodIndex = Math.floor(Date.now() / twoDaysMs);
@@ -780,7 +779,6 @@
       notifyUser(`Kamu sekarang bekerja sebagai ${chosen.title}!`);
     }
 
-    // ================= KERJA SHIFT + 5% RANDOM EVENT =================
     async function doActiveShift() {
       const jobObj = ALL_JOBS.find(j => j.title === myProfile.current_job);
       if (!jobObj) return;
@@ -794,7 +792,6 @@
       let newHappy = Math.min(100, (myProfile.happiness ?? 80) + (ev.id === 'celebration' ? 5 : 0));
       let eventMsg = "";
 
-      // Peluang 5% Event Kejadian Kerja
       if (Math.random() < 0.05) {
         const workEvents = [
           { msg: "🍀 EVENT KERJA (5%): Kamu menemukan dompet jatuh milik bangsawan! Bonus +50 Poin!", money: 50, health: 0, happy: 10 },
@@ -829,7 +826,6 @@
       notifyUser(`💪 Latihan selesai! Kekuatan sekarang: ${newStr} poin.`);
     }
 
-    // ================= BANK & SAHAM =================
     async function bankTransaction(type) {
       const amount = parseInt(document.getElementById('bank-amount-input').value, 10);
       if (isNaN(amount) || amount <= 0) return notifyUser("Masukkan jumlah poin yang valid!");
@@ -871,7 +867,6 @@
       }
     }
 
-    // ================= HUNIAN & KONSUMSI =================
     async function buyHousing(houseType, baseCost) {
       if (myProfile.house_type === houseType) return notifyUser("Kamu sudah tinggal di hunian ini!");
       const ev = getGlobal4DayEvent();
@@ -905,7 +900,6 @@
       notifyUser("✅ Berhasil digunakan!");
     }
 
-    // ================= FEED UPCHAR =================
     async function createPost() {
       const content = document.getElementById('new-post-content').value.trim();
       if (!content) return;
@@ -970,7 +964,6 @@
       loadPosts();
     }
 
-    // ================= HUBUNGAN (PACARAN / MARRIED) & NOTIFIKASI =================
     async function sendRelationshipRequest(reqType) {
       if (Number(viewingProfileId) === Number(currentUserId)) return;
       const { error } = await db.from('relationship_requests').insert([{
@@ -1010,7 +1003,6 @@
     }
 
     async function loadNotifications() {
-      // 1. Cek permintaan Pacaran/Married masuk
       const reqContainer = document.getElementById('relationship-requests-container');
       const { data: reqs } = await db
         .from('relationship_requests')
@@ -1034,7 +1026,6 @@
         });
       }
 
-      // 2. Cek notifikasi umum (Stalk, Like, dll)
       const container = document.getElementById('notif-list-container');
       const { data } = await db
         .from('notifications')
@@ -1058,7 +1049,6 @@
       });
     }
 
-    // ================= PROFIL & DECOR =================
     async function openProfile(targetId) {
       viewingProfileId = targetId;
       const isSelf = Number(targetId) === Number(currentUserId);
