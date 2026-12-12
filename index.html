@@ -4381,6 +4381,50 @@
       }
       if (tabName === 'chat') loadRoomchat();
     }
+<div id="view-jobs" class="view">
+  <div class="subpage-header">
+    <button class="back-btn" onclick="switchTab('city')">Kembali ke Kota</button>
+    <strong id="job-page-status" style="font-size: 13px;">Status: Pengangguran</strong>
+  </div>
+
+  <!-- Kartu Pekerjaan Aktif + Progress Bar Kenaikan Jabatan -->
+  <div id="active-shift-card" class="card" style="display:none; border-color: #7c5dfa;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <strong id="active-job-title" style="font-size: 15px;">Perampok Magang</strong>
+        <span id="active-job-rank-pill" class="rank-pill" style="margin-left:6px;">Lv.1 Magang</span>
+      </div>
+      <span id="active-job-reward" style="color: var(--money); font-weight: bold; font-size: 13px;">+45 Poin</span>
+    </div>
+
+    <p id="active-job-desc" style="font-size: 12px; color: var(--muted); margin: 6px 0 10px;">
+      Menyelinap di gang belakang distrik kumuh. (-20 Energy)
+    </p>
+
+    <!-- Bagian Progress Karier -->
+    <div style="background:#14141a; padding:10px; border-radius:10px; border:1px solid #262631; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; font-size:11px;">
+        <span style="color:var(--muted);">Progress Karier (+100 poin / shift)</span>
+        <strong id="job-progress-points" style="color:#c4b5fd;">0 / 1000 Poin</strong>
+      </div>
+      <div class="progress-track">
+        <div id="job-progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="job-next-rank-hint" style="font-size:11px; color:var(--muted); line-height:1.35;">
+        Naik jabatan ke Perampok Senior (Lv.2 Senior) di 1000 poin.
+      </div>
+    </div>
+
+    <button class="btn btn-green" onclick="doActiveShift()">Mulai Shift Kerja</button>
+  </div>
+
+  <!-- Daftar Lowongan Pekerjaan -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin: 12px 0 8px;">
+    <strong style="font-size: 13px;">Lowongan Tersedia</strong>
+    <span id="job-reset-timer" style="font-size: 11px; color: var(--muted);"></span>
+  </div>
+  <div id="job-listings-container"></div>
+</div>
 
     initApp();
   </script>
