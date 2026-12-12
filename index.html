@@ -1721,14 +1721,14 @@
     ];
     let studioBgIndex = 0;
     let studioBgPhoto = null;
-    let studioAudience = 'public'; // 'public' | 'close_friends'
-    let studioLayers = []; // { id, type: 'text'|'sticker'|'emoji', content, x, y, color, boxStyle, scale }
+    let studioAudience = 'public';
+    let studioLayers = [];
     let selectedLayerId = null;
 
     // Text Editor Subsheet State
     let editingLayerId = null;
     let editorTextColor = '#ffffff';
-    let editorTextBoxStyle = 'dark'; // 'dark' | 'light' | 'clean'
+    let editorTextBoxStyle = 'dark';
 
     // Active Stories Map & IG Viewer State
     let activeStoriesMap = {};
@@ -2058,7 +2058,6 @@
       });
     }
 
-    // Text Editor Subsheet
     function openStoryTextEditor(layerId = null) {
       editingLayerId = layerId;
       const input = document.getElementById('ig-layer-text-input');
@@ -2172,7 +2171,6 @@
       renderStudioLayers();
     }
 
-    // Stickers Drawer
     function openStoryStickerDrawer() {
       document.getElementById('ig-sticker-drawer-sheet').classList.add('active');
     }
@@ -2199,7 +2197,6 @@
       renderStudioLayers();
     }
 
-    // Layer Rendering & Free Dragging Engine
     function getLayerHtmlMarkup(layer, isEditable = false) {
       let cls = 'layer-style-dark';
       let inlineColor = layer.color ? `color:${layer.color};` : '';
@@ -2320,7 +2317,6 @@
         nextX = Math.max(6, Math.min(94, nextX));
         nextY = Math.max(8, Math.min(92, nextY));
 
-        // Snap to center guides if close to 50%
         const guideV = document.getElementById('ig-guide-v');
         const guideH = document.getElementById('ig-guide-h');
         if (Math.abs(nextX - 50) < 2.2) {
@@ -2341,7 +2337,6 @@
         el.style.left = `${layerObj.x}%`;
         el.style.top = `${layerObj.y}%`;
 
-        // Check hover over trash bin
         const trashBin = document.getElementById('ig-trash-bin');
         const tRect = trashBin.getBoundingClientRect();
         const overTrash = (clientX >= tRect.left - 14 && clientX <= tRect.right + 14 && clientY >= tRect.top - 14 && clientY <= tRect.bottom + 14);
@@ -2371,7 +2366,6 @@
         }
       };
 
-      // Touch Events
       el.addEventListener('touchstart', (e) => {
         e.stopPropagation();
         const t = e.touches[0];
@@ -2391,7 +2385,6 @@
         onPointerUp(t.clientX, t.clientY);
       });
 
-      // Mouse Events (Desktop Support)
       el.addEventListener('mousedown', (e) => {
         e.stopPropagation();
         onPointerDown(e.clientX, e.clientY);
@@ -2737,7 +2730,6 @@
       const otpCode = String(Math.floor(100000 + Math.random() * 900000));
       const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
-      // Simpan kode verifikasi ke Supabase agar Bot Telegram mengirimkannya ke user
       const { error: dbErr } = await db.from('telegram_verifications').insert([{
         telegram_id: targetTgId,
         code: otpCode,
@@ -2745,7 +2737,6 @@
         verified: false
       }]);
 
-      // Jika memakai Supabase Edge Function untuk kirim pesan Telegram Bot secara langsung
       try {
         await db.functions.invoke('send-telegram-otp', {
           body: { telegram_id: targetTgId, code: otpCode }
@@ -2827,7 +2818,6 @@
         return;
       }
 
-      // Buat profil awal otomatis khusus dengan telegram_id (detail karakter bisa diedit di halaman Profil)
       const defaultUsername = (tgUser?.username ? tgUser.username.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() : '') || `warga_${finalTgId}`;
       const defaultFullname = (tgUser?.first_name ? `${tgUser.first_name}${tgUser.last_name ? ' ' + tgUser.last_name : ''}` : '') || `Warga ${finalTgId}`;
 
@@ -3745,7 +3735,8 @@
         type: 'love',
         message: `@${myProfile.username} mengajakmu untuk ${reqType}. Cek tab Interaksi.`
       }]);
-      notifyUser(`Permintaan ${reqType} berhasil dikirim.`);
+      const targetName = viewingProfileData?.fullname || `@${viewingProfileData?.username || 'user'}`;
+      notifyUser(`Permintaan ${reqType} berhasil dikirim ke ${targetName}.`);
     }
 
     async function respondRelationship(reqId, senderId, reqType, accept) {
@@ -3931,6 +3922,7 @@
         const btnDirectChat = document.getElementById('btn-direct-chat');
         const loveBtns = document.getElementById('love-request-buttons');
         const loveHint = document.getElementById('love-locked-hint');
+        const targetName = viewingProfileData?.fullname || `@${viewingProfileData?.username || 'user'}`;
 
         btnFollow.innerText = isFollowing ? 'Following' : 'Follow';
         btnFollow.className = isFollowing ? 'btn btn-sm btn-outline' : 'btn btn-sm';
@@ -3947,13 +3939,13 @@
           btnFriend.className = 'btn btn-sm btn-outline';
           loveBtns.style.display = 'none';
           loveHint.style.display = 'block';
-          loveHint.innerText = 'Menunggu konfirmasi pertemanan dari karakter ini.';
+          loveHint.innerText = `Menunggu konfirmasi pertemanan dari ${targetName}.`;
         } else if (friendRelationState === 'incoming_pending') {
           btnFriend.innerText = 'ACC Friend';
           btnFriend.className = 'btn btn-sm btn-green';
           loveBtns.style.display = 'none';
           loveHint.style.display = 'block';
-          loveHint.innerText = 'Karakter ini mengirim permintaan teman. ACC untuk membuka opsi hubungan.';
+          loveHint.innerText = `${targetName} mengirim permintaan teman. ACC untuk membuka opsi hubungan.`;
         } else {
           btnFriend.innerText = 'Add Friend';
           btnFriend.className = 'btn btn-sm btn-secondary';
@@ -3996,6 +3988,7 @@
     async function toggleFriendUser() {
       const targetId = Number(viewingProfileId);
       if (targetId === Number(currentUserId)) return;
+      const targetName = viewingProfileData?.fullname || `@${viewingProfileData?.username || 'user'}`;
 
       if (friendRelationState === 'none') {
         const { error } = await db.from('friends').insert([{
@@ -4011,12 +4004,12 @@
           type: 'friend_request',
           message: `@${myProfile.username} mengirim permintaan pertemanan. Cek tab Interaksi.`
         }]);
-        notifyUser("Permintaan pertemanan terkirim. Menunggu ACC pihak lawan.");
+        notifyUser(`Permintaan pertemanan terkirim. Menunggu ACC dari ${targetName}.`);
       } else if (friendRelationState === 'outgoing_pending') {
         if (friendRelationRecordId) {
           await db.from('friends').delete().eq('id', friendRelationRecordId);
         }
-        notifyUser("Permintaan pertemanan dibatalkan.");
+        notifyUser(`Permintaan pertemanan ke ${targetName} dibatalkan.`);
       } else if (friendRelationState === 'incoming_pending') {
         if (friendRelationRecordId) {
           await db.from('friends').update({ status: 'accepted' }).eq('id', friendRelationRecordId);
@@ -4026,13 +4019,13 @@
             type: 'friend_accept',
             message: `@${myProfile.username} menerima permintaan pertemananmu.`
           }]);
-          notifyUser("Permintaan pertemanan diterima. Sekarang kalian berteman.");
+          notifyUser(`Permintaan pertemanan dari ${targetName} diterima. Sekarang kalian berteman.`);
         }
       } else if (friendRelationState === 'accepted') {
         if (friendRelationRecordId) {
           await db.from('friends').delete().eq('id', friendRelationRecordId);
         }
-        notifyUser("Status pertemanan dihapus.");
+        notifyUser(`Status pertemanan dengan ${targetName} dihapus.`);
       }
 
       await loadProfileSocialAndPosts(targetId);
